@@ -35,7 +35,7 @@ export function buildFocusDialogue({ name = '', number = 7, includeRival = true,
   const enName = spokenName(name);
   const year = COACH_TITLE_YEAR;
   const lines = [
-    { who: 'coach', intensity: 2, shout: true, en: `${enName}! Look at me. Look at me!`, fr: `${enName} ! Regarde-moi. Regarde-moi !`, ar: `${arName}! ${g('انظر إليّ… انظر إليّ!', 'انظري إليّ… انظري إليّ!')}` },
+    { who: 'coach', intensity: 2, shout: true, en: `${enName}! Look at me, right now.`, fr: `${enName} ! Regarde-moi bien.`, ar: `${arName}! ${g('انظر إليّ جيدًا.', 'انظري إليّ جيدًا.')}` },
     { who: 'coach', intensity: 2, act: 'trophy', en: `I won this title in ${year}. I know exactly what you feel right now.`, fr: `J'ai gagné ce titre en ${year}. Je sais exactement ce que tu ressens.`, ar: `فزت بهذا اللقب سنة ${year}، وأعرف تمامًا ما ${g('تشعر', 'تشعرين')} به الآن.` },
     { who: 'coach', intensity: 4, shout: true, act: 'point', en: 'You remind me of my youth! The same fire in your eyes!', fr: `Tu me rappelles ma jeunesse ! Le même feu dans les yeux !`, ar: g('أنت تذكّرني بشبابي! نفس النار في عينيك!', 'أنتِ تذكّرينني بشبابي! نفس النار في عينيكِ!') },
     { who: 'coach', intensity: 3, en: 'Three years of training. Every early morning. Every crash. It was all for today.', fr: `Trois ans d'entraînement. Chaque matin à l'aube. Chaque accident. Tout ça pour aujourd'hui.`, ar: 'ثلاث سنوات من التدريب. كل صباح باكر، وكل حادث… كل ذلك كان من أجل هذا اليوم.' },
