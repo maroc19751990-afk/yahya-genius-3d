@@ -751,7 +751,21 @@
     @media (max-width: 1000px), (max-height: 500px) {
       .keyboard-hint { display: none; }
     }
-    /* Phone held sideways: flight buttons in two short rows at the bottom, the road stays visible. */
+    /* Phone held sideways: steering on the left thumb, pedals on the right thumb, the car and the
+       rivals in the middle stay visible; smaller HUD so the road ahead is not hidden. */
+    @media (max-height: 500px) {
+      #controls { justify-content: space-between; --control-size: clamp(42px, 11vh, 54px); }
+      #controls .control-button { opacity: .82; }
+      .pedal-label { display: none; }
+      .race-stats { gap: 4px; }
+      .metric { min-width: 58px; padding: 4px 7px; border-radius: 10px; }
+      .metric small { font-size: 9px; }
+      .metric strong { margin-top: 1px; font-size: 14px; }
+      .hud-action, .garage-button { min-height: 30px; padding: 3px 7px; font-size: 9px; }
+      .race-progress { top: 46px; height: 5px; }
+      #raceInfo { top: 54px; font-size: 11px; }
+      #dashboardPanel { top: auto; bottom: 8px; left: 50%; min-width: 0; gap: 8px; padding: 3px 9px; transform: translateX(-50%) scale(.72); transform-origin: bottom center; opacity: .9; }
+    }
     @media (max-height: 500px) {
       #flightControls { width: min(700px, calc(100vw - 16px)); gap: 4px; padding: 4px; }
       .flight-control { min-width: 54px; min-height: 34px; flex: 1 1 12%; padding: 3px 5px; font-size: 10px; }
@@ -1870,6 +1884,29 @@
     const roadChunks = [];
     const rivalCarIndices = cars.map((car, index) => car.isFlyingCar ? -1 : index).filter(index => index >= 0);
     const rivalPaintColors = rivalCarIndices.map(index => cars[index].color);
+    // Rivals drive different cars. Phones load the lightest models only (memory, data, loading time).
+    const IS_PHONE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 600;
+    const RIVAL_MODEL_ORDER = [7, 6, 9, 8, 2, 3, 4, 0, 5, 1]; // lightest model files first
+    const RIVAL_MODEL_LIMIT = IS_PHONE ? 6 : 10;
+    let rivalPreload = null;
+    function preloadRivalModels() {
+      if (rivalPreload) return rivalPreload;
+      rivalPreload = (async () => {
+        let loaded = 0;
+        for (const index of RIVAL_MODEL_ORDER) {
+          if (loaded >= RIVAL_MODEL_LIMIT) break;
+          if (cars[index]?.isFlyingCar) continue;
+          try { await loadCarModel(index); loaded++; } catch (error) { console.warn('Rival model not loaded', cars[index]?.name, error); }
+        }
+      })();
+      return rivalPreload;
+    }
+    // Loaded rival models, the player's own car last so the grid looks varied.
+    function rivalModelPool() {
+      const pool = RIVAL_MODEL_ORDER.filter(index => customCarModels.has(index) && !cars[index].isFlyingCar);
+      const others = pool.filter(index => index !== selectedIndex);
+      return others.length ? others : pool;
+    }
     const speedElement = document.getElementById('speed');
     const scoreElement = document.getElementById('score');
     const messageElement = document.getElementById('message');
@@ -2398,6 +2435,8 @@
         startButton.innerHTML = 'ابدأ السباق <span aria-hidden="true">←</span>';
         testDriveButton.disabled = false;
         status.textContent = `تم تحميل ${cars[progress.selected].name}. تُحمّل بقية النماذج عند اختيارها لتقليل وقت الانتظار.`;
+        // Rivals' cars load quietly in the background while the player is in the garage.
+        setTimeout(() => preloadRivalModels(), 1500);
       } catch (error) {
         console.error(`Unable to load the selected car model (${cars[progress.selected].modelPath}).`, error);
         setModelStatus('تعذّر تحميل نموذج السيارة المحددة؛ لم يتم عرض سيارة بديلة.', 'error');
@@ -4165,11 +4204,12 @@
     }
 
     function createOpponent(index) {
-      const preferredModelIndex = rivalCarIndices[index % rivalCarIndices.length];
+      const pool = rivalModelPool();
       const fallbackModelIndex = cars[selectedIndex].isFlyingCar ? rivalCarIndices[0] : selectedIndex;
-      const modelIndex = customCarModels.has(preferredModelIndex) ? preferredModelIndex : fallbackModelIndex;
+      const modelIndex = pool.length ? pool[index % pool.length] : fallbackModelIndex;
       const mesh = makeCar(cars[modelIndex], modelIndex, {
-        color: rivalPaintColors[index % rivalPaintColors.length],
+        color: cars[modelIndex].colorOptions?.[Math.floor(index / Math.max(1, pool.length)) % cars[modelIndex].colorOptions.length]?.color
+          ?? rivalPaintColors[index % rivalPaintColors.length],
         number: index + 1
       });
       mesh.scale.setScalar(0.78);
@@ -4578,7 +4618,15 @@
         const context = new AudioContextConstructor();
         const master = context.createGain();
         master.gain.value = audioState.enabled ? audioState.volumes.master : 0;
-        master.connect(context.destination);
+        // Limiter: phone speakers crackle when engine, crowd and effects add up; this keeps it clean.
+        const limiter = context.createDynamicsCompressor();
+        limiter.threshold.value = -14;
+        limiter.knee.value = 10;
+        limiter.ratio.value = 8;
+        limiter.attack.value = 0.004;
+        limiter.release.value = 0.2;
+        master.connect(limiter);
+        limiter.connect(context.destination);
         const buses = {};
         for (const name of ['engine', 'music', 'effects']) {
           buses[name] = context.createGain();
@@ -4697,6 +4745,34 @@
         source.start();
         audioState.engineSampleSources[index] = source;
         audioState.engineSampleGains[index] = gain;
+      }
+
+      // Rival cars: one engine voice that follows the nearest car, louder as it gets close,
+      // panned left/right, with a Doppler pitch when it passes.
+      const rivalBuffer = engineBuffers[3]?.status === 'fulfilled' ? engineBuffers[3].value
+        : engineBuffers.find(result => result.status === 'fulfilled')?.value;
+      if (rivalBuffer) {
+        const source = context.createBufferSource();
+        const gain = context.createGain();
+        const filter = context.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 2400;
+        source.buffer = rivalBuffer;
+        source.loop = true;
+        gain.gain.value = 0.0001;
+        source.connect(filter);
+        filter.connect(gain);
+        if (context.createStereoPanner) {
+          const panner = context.createStereoPanner();
+          gain.connect(panner);
+          panner.connect(audioState.buses.engine);
+          audioState.rivalPanner = panner;
+        } else {
+          gain.connect(audioState.buses.engine);
+        }
+        source.start();
+        audioState.rivalSource = source;
+        audioState.rivalGain = gain;
       }
 
       const skidResult = sampleResults[engineUrls.length];
@@ -5259,7 +5335,24 @@
         gain.gain.setTargetAtTime(running ? 0.075 * layerGain : 0.0001, now, 0.12);
         source.playbackRate.setTargetAtTime(0.82 + speedRatio * 0.55, now, 0.18);
       }
-      audioState.crowdGain.gain.setTargetAtTime(running ? 0.035 : 0, now, 0.3);
+      audioState.crowdGain.gain.setTargetAtTime(running ? (IS_PHONE ? 0.018 : 0.035) : 0, now, 0.3);
+      if (audioState.rivalGain) {
+        // Nearest rival still racing (within 60 m ahead or behind).
+        let nearest = null;
+        for (const opponent of opponents) {
+          if (opponent.finishTime !== null) continue;
+          const gap = opponent.distance - (trackStartDistance + raceDistance);
+          if (Math.abs(gap) < 60 && (!nearest || Math.abs(gap) < Math.abs(nearest.gap))) nearest = { opponent, gap };
+        }
+        const closeness = nearest ? Math.max(0, 1 - Math.abs(nearest.gap) / 60) : 0;
+        audioState.rivalGain.gain.setTargetAtTime(running && nearest ? 0.11 * closeness * closeness : 0.0001, now, 0.15);
+        if (nearest) {
+          const rivalSpeed = nearest.opponent.currentSpeed || 0;
+          const approaching = THREE.MathUtils.clamp((rivalSpeed - speedMagnitude) / 120, -0.25, 0.25) * Math.sign(-nearest.gap || 1);
+          audioState.rivalSource.playbackRate.setTargetAtTime(THREE.MathUtils.clamp(0.8 + rivalSpeed / 420 + approaching, 0.55, 1.8), now, 0.2);
+          audioState.rivalPanner?.pan.setTargetAtTime(THREE.MathUtils.clamp((nearest.opponent.lane - car.position.x) / 6, -0.8, 0.8), now, 0.15);
+        }
+      }
       if (running) {
         const gear = Math.min(7, Math.floor(speedRatio * 6) + 1);
         currentGear = gear;
@@ -5938,6 +6031,13 @@
       }
       const requestIndex = selectedIndex;
       const requestMode = progress.raceMode;
+      if (progress.raceMode !== 'timeTrial' && !testDriveActive && rivalModelPool().length < Math.min(4, RIVAL_MODEL_LIMIT)) {
+        const status = document.getElementById('assetLoading');
+        status.hidden = false;
+        status.textContent = 'جار تجهيز سيارات المنافسين...';
+        await Promise.race([preloadRivalModels(), new Promise(resolve => setTimeout(resolve, IS_PHONE ? 9000 : 6000))]);
+        if (mode !== 'garage' || selectedIndex !== requestIndex || progress.raceMode !== requestMode) return;
+      }
       const needsGroundRivals = progress.raceMode !== 'timeTrial' && !testDriveActive &&
         cars[selectedIndex].isFlyingCar && !customCarModels.has(rivalCarIndices[0]);
       if (raceStartPending) return;
