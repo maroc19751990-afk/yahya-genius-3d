@@ -1156,7 +1156,7 @@
       stepFlightPhysics
     } from './flight-physics.mjs?v=20261207d';
     import { createRaceTimeline } from './fixed-step.mjs?v=20261201l';
-    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221d';
+    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221e';
     import { chooseBlockingLane, sideBump, rivalBoost, REVENGE_SECONDS, rivalTargetSpeed, shouldRivalNitro, approachSpeed, RIVAL_NITRO_SECONDS } from './rival-ai.mjs?v=20261201l';
     import { createLanRace, lanSlotLateral, predictRemoteDistance } from './lan-race.mjs?v=20261201l';
     import { advanceRaceProgress, didPlayerFinishRace, rankRaceParticipants } from './race-results.mjs?v=20261201l';
@@ -5818,6 +5818,7 @@
       document.getElementById('readyRoom').hidden = true;
     }
 
+    let focusRoomPlays = 0; // the full talk once per session, then a short version
     async function enterTrackFromReadyRoom() {
       const { name, number, gender, valid } = readDriverInputs();
       if (!valid || crewDone < crewTasks.length) return;
@@ -5826,7 +5827,9 @@
       playTone(440, 0.18, 0.06, 'sawtooth', 880);
       playTone(660, 0.25, 0.05, 'triangle', 1320, 0.12);
       closeReadyRoom();
+      focusRoomPlays += 1;
       await playFocusRoom({
+        brief: focusRoomPlays > 1,
         name,
         number,
         suitColor: `#${(progress.colors[selectedIndex] ?? cars[selectedIndex].color).toString(16).padStart(6, '0')}`,

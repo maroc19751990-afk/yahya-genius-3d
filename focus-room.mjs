@@ -46,7 +46,7 @@ export function buildFocusDialogue({ name = '', number = 7, includeRival = true,
     { who: 'coach', intensity: 4, shout: true, rival: true, act: 'point', en: `Focus on number ${RIVAL_NUMBER}. Stay on his tail, and in the last corner… you take him!`, fr: `Concentre-toi sur le numéro ${RIVAL_NUMBER}. Reste dans sa roue, et au dernier virage… tu le passes !`, ar: g(`ركّز مع رقم ${RIVAL_NUMBER}. ابقَ خلفه مباشرة، وفي آخر منعطف… تتجاوزه!`, `ركّزي مع رقم ${RIVAL_NUMBER}. ابقَي خلفه مباشرة، وفي آخر منعطف… تتجاوزينه!`) },
     { who: 'driver', intensity: 3, rival: true, act: 'mind', en: "I've already calculated his braking points. He won't see me coming.", fr: `J'ai déjà calculé ses points de freinage. Il ne me verra pas venir.`, ar: `لقد حسبت نقاط فرملته مسبقًا. لن يراني وأنا ${g('قادم', 'قادمة')}.` },
     { who: 'coach', intensity: 4, en: `Car number ${number} is ready. The whole team believes in you. The crowd is waiting!`, fr: `La voiture numéro ${number} est prête. Toute l'équipe croit en toi. Le public t'attend !`, ar: `السيارة رقم ${number} جاهزة. ${g('الفريق كله يؤمن بك، والجمهور ينتظرك!', 'الفريق كله يؤمن بكِ، والجمهور ينتظركِ!')}` },
-    { who: 'coach', intensity: 5, shout: true, act: 'point', en: 'You must win this race! You hear me? You must win!', fr: `Tu dois gagner cette course ! Tu m'entends ? Tu dois gagner !`, ar: g('يجب أن تفوز بهذا السباق! هل تسمعني؟ يجب أن تفوز!', 'يجب أن تفوزي بهذا السباق! هل تسمعينني؟ يجب أن تفوزي!') },
+    { who: 'coach', intensity: 5, shout: true, act: 'point', en: 'You must win this race! Do you hear me?', fr: `Tu dois gagner cette course ! Tu m'entends ?`, ar: g('يجب أن تفوز بهذا السباق! هل تسمعني؟', 'يجب أن تفوزي بهذا السباق! هل تسمعينني؟') },
     { who: 'coach', intensity: 5, shout: true, en: "Who's going to win today?", fr: `Qui va gagner aujourd'hui ?`, ar: 'من سيفوز اليوم؟' },
     { who: 'driver', intensity: 5, shout: true, act: 'fist', en: 'I am!', fr: `Moi !`, ar: 'أنا!' },
     { who: 'coach', intensity: 5, shout: true, act: 'flash', en: 'Then go out there and make history! GO!', fr: `Alors vas-y et entre dans l'histoire ! VAS-Y !`, ar: g('إذن اخرج إلى هناك واصنع التاريخ! انطلق!', 'إذن اخرجي إلى هناك واصنعي التاريخ! انطلقي!') }
@@ -625,10 +625,13 @@ const ACT_CLASSES = ['point', 'fist', 'red', 'glint-on', 'mind-on', 'trophy', 's
 
 // Plays the scene; resolves when it ends or the player skips it.
 // speechLang: 'ar' = the coach and driver speak Arabic (falls back to English without an Arabic voice); 'en' = English.
-export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9ce', includeRival = true, gender = 'male', speechLang = 'ar', preferredVoice = '', recordedArabic = null } = {}) {
+export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9ce', includeRival = true, gender = 'male', speechLang = 'ar', preferredVoice = '', recordedArabic = null, brief = false } = {}) {
   if (typeof document === 'undefined') return;
   const female = gender === 'female';
-  const lines = buildFocusDialogue({ name, number, includeRival, gender }).map(line => ({ ...line, female }));
+  // brief: the player already heard the full talk; only the last, shortest exchange before the race.
+  const lines = buildFocusDialogue({ name, number, includeRival, gender })
+    .filter(line => !brief || line.id >= 11)
+    .map(line => ({ ...line, female }));
   document.getElementById('focusRoomStyle')?.remove();
   const style = document.createElement('style');
   style.id = 'focusRoomStyle';
@@ -685,14 +688,14 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
   // Opening title card on black, then the bars close in and the room fades up.
   await wait(500);
   title.classList.add('on');
-  if (!skipped) await pause(3200);
+  if (!skipped) await pause(brief ? 1400 : 3200);
   title.classList.remove('on');
   await wait(skipped ? 0 : 900);
   root.classList.add('rolling');
   cam.style.transform = 'scale(1.0)';
   await voicesReady;
   const voices = pickVoices(gender, speechLang, preferredVoice);
-  if (!skipped) await pause(3000); // establishing shot + zip-up
+  if (!skipped) await pause(brief ? 1200 : 3000); // establishing shot + zip-up
 
   for (let index = 0; index < lines.length && !skipped; index++) {
     const line = lines[index];
