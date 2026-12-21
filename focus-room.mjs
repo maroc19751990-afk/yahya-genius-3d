@@ -429,6 +429,11 @@ export function chooseSpeakers(voices = [], { gender = 'male', lang = 'ar' } = {
     for (const l of langs) {
       const found = sorted.find(v => v !== avoid && voiceGender(v) === wanted && (l === null || langOf(v) === l));
       if (found) return { voice: found, matched: true };
+      // Phones (Android) name voices like "ar-xa-x-ard-local": gender unknown. A voice in the right
+      // language beats a voice in another language; the pitch change keeps coach and driver apart.
+      const sameLang = l !== null && (sorted.find(v => v !== avoid && voiceGender(v) === null && langOf(v) === l)
+        || sorted.find(v => voiceGender(v) === null && langOf(v) === l));
+      if (sameLang) return { voice: sameLang, matched: false };
     }
     // Only one voice of this gender: share it (the pitch still tells coach and driver apart).
     for (const l of langs) {

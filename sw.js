@@ -2,7 +2,7 @@
 // - Game code (html/mjs): network first, so your edits show up right away; cache is the offline fallback.
 // - Three.js from the CDN and files in assets/: cache first (they never change), saved the first time they load.
 // Bump CACHE_VERSION when you want every player to drop the old cache.
-const CACHE_VERSION = 'yg3d-v18';
+const CACHE_VERSION = 'yg3d-v19';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -21,6 +21,7 @@ const CORE_FILES = [
   './victory-celebration.mjs',
   './ads.mjs',
   './privacy.html',
+  './assets/cars-optimized/ferrari-sf90.glb',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './assets/audio/engines/loop_0.wav',
@@ -37,7 +38,7 @@ const CDN_FILES = [
   './vendor/three/examples/jsm/loaders/GLTFLoader.js',
   './vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
   './vendor/three/examples/jsm/libs/meshopt_decoder.module.js',
-  // Draco decoder: only needed when a player imports a compressed GLB model.
+  // Draco decoder: the Ferrari (default car) is Draco-compressed, so these are needed to load it offline.
   './vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js',
   './vendor/three/examples/jsm/libs/draco/draco_decoder.wasm',
   './vendor/three/examples/jsm/libs/draco/draco_decoder.js'

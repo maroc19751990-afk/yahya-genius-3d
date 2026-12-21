@@ -376,7 +376,6 @@
       border-radius: 9px;
       background: rgba(5, 12, 21, .8);
     }
-    html.public-build .voice-block, html.public-build .mic-product-card, html.public-build #virtualMicButton, html.public-build #voiceHudMuteButton { display: none !important; }
     .voice-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .voice-status { color: var(--muted); font-size: 12px; line-height: 1.6; }
     .voice-status.is-speaking, .voice-peer.is-speaking { color: var(--cyan); }
@@ -626,6 +625,16 @@
     .flight-control.active { color: var(--cyan); border-color: var(--cyan); background: rgba(56,225,220,.13); }
     .flight-control:disabled { opacity: .48; cursor: not-allowed; }
     #flightTransform, #flightLand, #flightGround { border-color: rgba(255,209,102,.46); }
+    /* On the ground only the take-off button shows: keep it small and above the driving pedals,
+       so it is never hidden behind them on a phone. */
+    #flightControls[data-mode="ground"], #flightControls[data-mode="transforming"] {
+      inset: auto max(10px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + clamp(44px, calc(16.6667vw - 10.6667px), 68px) + 14px) auto;
+      width: auto;
+      padding: 5px;
+      transform: none;
+      z-index: 6;
+    }
+    #flightControls[data-mode="ground"] #flightTransform, #flightControls[data-mode="transforming"] #flightTransform { flex: 0 0 auto; min-width: 118px; }
     #flightControls[data-mode="ground"] .flight-control:not(#flightTransform) { display: none; }
     #flightControls[data-mode="transforming"] .flight-control:not(#flightTransform) { display: none; }
     #flightControls[data-mode="takingOff"] .flight-control:not(#flightLand):not(#flightGround) { display: none; }
@@ -741,6 +750,11 @@
     }
     @media (max-width: 1000px), (max-height: 500px) {
       .keyboard-hint { display: none; }
+    }
+    /* Phone held sideways: flight buttons in two short rows at the bottom, the road stays visible. */
+    @media (max-height: 500px) {
+      #flightControls { width: min(700px, calc(100vw - 16px)); gap: 4px; padding: 4px; }
+      .flight-control { min-width: 54px; min-height: 34px; flex: 1 1 12%; padding: 3px 5px; font-size: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -861,7 +875,19 @@
         <div id="carPalette" class="car-palette" role="group" aria-label="ألوان السيارة"></div>
         <details class="model-credits">
           <summary>نماذج وتصاميم السيارات</summary>
-          <p>جميع سيارات YG وسيارة Yahya Skyblade X-1 تصاميم أصلية خاصة باللعبة، مبنية بالكامل بـ Three.js، ولا تمثّل أي ماركة أو سيارة حقيقية.</p>
+          <p>تتوفر 10 سيارات YG من ملفات GLB/GLTF، مبنية على نماذج ثلاثية الأبعاد مرخّصة بـ CC BY 4.0،، إضافةً إلى سيارة Yahya Skyblade X-1 الإجرائية المبنية بـ Three.js. تُحمّل النماذج عند اختيارها، وتُستخدم السيارة نفسها في المعرض والسباق.</p>
+          <ul>
+            <li>YG Inferno X90 · نموذج «سيارة هايبركار» — Ddiaz Design، CC BY 4.0 · <a href="https://skfb.ly/pqNIt" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Fulgor V12 · نموذج «سيارة V12» — BlackCube، CC BY 4.0 · <a href="https://skfb.ly/ovA69" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Colossus W16 · نموذج «هايبركار W16» — ALIEEEN، CC BY 4.0 · <a href="https://sketchfab.com/3d-models/free-bugatti-chiron-374890e62c5a44e9a739ca638b6e0a18" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Stellar Hybrid · نموذج «سيارة هايبرد» — vecarz (heynic)، CC BY 4.0 · <a href="https://sketchfab.com/3d-models/mclaren-p1-wwwvecarzcom-adae2edc721e4ce7b31c1d06a581e30a" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Blaze RS · نموذج «سيارة حلبات» — Black Snow، CC BY 4.0 · <a href="https://github.com/Vega8991/PorscheGT3-landing" target="_blank" rel="noreferrer">المصدر والإسناد</a></li>
+            <li>YG Meteor One · نموذج «سيارة هايبرد للحلبات» — Dave Love (Tyler_Dave)، CC BY 4.0 · <a href="https://sketchfab.com/3d-models/transparency-mercedes-amg-one-31e09c5fe7a04ef2b47f998485de9cf6" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Storm Coupé · نموذج «سيارة كوبيه» — samsidparty، CC BY 4.0 · <a href="https://sketchfab.com/3d-models/bmw-m4-competition-1b9a4e0b06b546449a32c0b33d52b4ff" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Raiden GT · نموذج «سيارة GT» — David Sirera، Creative Commons Attribution · <a href="https://poly.pizza/m/a_HKCtYAv2W" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Zenith V10 · نموذج «سيارة V10» — supercarmodels، CC BY 4.0 · <a href="https://sketchfab.com/3d-models/2021-audi-r8-v10-performance-quattro-type-4s-8dd1c237238244d1a2a49d764d321b87" target="_blank" rel="noreferrer">المصدر</a></li>
+            <li>YG Nova Turbo · نموذج «سيارة رياضية» — Willy Decarpentrie، CC BY 4.0 · <a href="https://sketchfab.com/3d-models/toyota-supra-d316c7fee53d42208c391ea5693ae252" target="_blank" rel="noreferrer">المصدر</a></li>
+          </ul>
         </details>
         <div class="asset-import">
           <label class="garage-tool" for="carModelFile">استيراد GLB أو GLTF (اختياري)</label>
@@ -956,7 +982,6 @@
           <label class="setting-row"><span><strong>ارتفاع الكاميرا</strong><small>زاوية الرؤية الخلفية</small></span><input id="cameraAngle" type="range" min="3" max="14" value="7"><output id="cameraAngleValue" class="setting-value">7</output></label>
           <label class="setting-row"><span><strong>إضاءة الحلبة</strong><small>نهار أو غروب أو ليل</small></span><select id="trackTheme"><option value="day">نهار</option><option value="sunset">غروب</option><option value="night">ليل</option></select></label>
         </div>
-        <div class="voice-block">
         <h2>المحادثة الصوتية عبر الإنترنت</h2>
         <p class="voice-status">يتصل هذا النظام بلاعبين حقيقيين عبر WebRTC. يتطلب خادم الإشارة والميكروفون؛ لا تُعد سيارات الذكاء الاصطناعي مشاركين صوتيين.</p>
         <div class="settings-list">
@@ -974,7 +999,6 @@
         </div>
         <p class="voice-status" id="voiceStatus" aria-live="polite">غير متصل · لا يُطلب إذن الميكروفون إلا بعد الضغط على اتصال.</p>
         <ul class="voice-peers" id="voicePeers" aria-label="المشاركون في المحادثة"></ul>
-        </div>
         <p class="legal-links"><a href="privacy.html" target="_blank" rel="noopener">🔒 سياسة الخصوصية · Confidentialité · Privacy</a></p>
       </section>
       <footer class="garage-footer">
@@ -1075,14 +1099,6 @@
   <div id="commentary" aria-live="polite"><span class="commentator-tag"></span><span class="commentary-text"></span></div>
   <div class="keyboard-hint" id="keyboardHint" hidden>التحكم: ← → أو Q / D (AZERTY) · A / D (QWERTY) · تسارع: ↑ أو Z (AZERTY) · W (QWERTY) · فرامل: Space أو S · السيارة الطائرة: F للتحويل، Space ارتفاع، Ctrl انخفاض، W دفع، S رجوع/إبطاء · نيترو: Shift</div>
 
-  <script>
-    // Public build (GitHub Pages / Android app): voice chat needs a private server, so it stays hidden there.
-    (function () {
-      var h = location.hostname;
-      var local = h === 'localhost' || /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || h === '';
-      if (!local) document.documentElement.classList.add('public-build');
-    })();
-  </script>
   <script type="importmap">
     {
       "imports": {
@@ -1125,7 +1141,7 @@
       stepFlightPhysics
     } from './flight-physics.mjs?v=20261207d';
     import { createRaceTimeline } from './fixed-step.mjs?v=20261201l';
-    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261207g';
+    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221a';
     import { chooseBlockingLane, sideBump, rivalBoost, REVENGE_SECONDS, rivalTargetSpeed, shouldRivalNitro, approachSpeed, RIVAL_NITRO_SECONDS } from './rival-ai.mjs?v=20261201l';
     import { createLanRace, lanSlotLateral, predictRemoteDistance } from './lan-race.mjs?v=20261201l';
     import { advanceRaceProgress, didPlayerFinishRace, rankRaceParticipants } from './race-results.mjs?v=20261201l';
@@ -1134,30 +1150,28 @@
     import { createCommentator, createRaceWatcher, finishEventType, pickVoice, COMMENTARY_MODES } from './race-commentator.mjs?v=20261207b';
 
     const cars = [
-      { name: 'YG Inferno X90', className: 'V8 HYBRID · سوبركار', procedural: true, color: 0xe10600, colorOptions: [{ name: 'أحمر سباق', color: 0xe10600 }, { name: 'أبيض لؤلؤي', color: 0xe7edf5 }, { name: 'أسود كربوني', color: 0x15191e }, { name: 'أزرق كهربائي', color: 0x1765d1 }, { name: 'أصفر', color: 0xffd12e }], power: 1030, accelerationTime: 2.3, maxSpeed: 320, acceleration: 9.6, braking: 38, handling: 8.2, stability: 8.7, unlockCost: 0, stats: [92, 82, 82], shape: 0 },
-      { name: 'YG Fulgor V12', className: 'V12 · تصميم هجومي منخفض', procedural: true, color: 0xc3ee08, colorOptions: [{ name: 'أخضر ليموني', color: 0xc3ee08 }, { name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أسود', color: 0x15191e }, { name: 'برتقالي', color: 0xff7629 }], power: 700, accelerationTime: 2.9, maxSpeed: 350, acceleration: 8.4, braking: 42, handling: 8.8, stability: 8.4, unlockCost: 1600, stats: [100, 79, 88], shape: 1 },
-      { name: 'YG Colossus W16', className: 'W16 رباعي التيربو · هايبركار', procedural: true, color: 0x1765d1, colorOptions: [{ name: 'أزرق فرنسي', color: 0x1765d1 }, { name: 'أسود كربوني', color: 0x15191e }, { name: 'أبيض لؤلؤي', color: 0xe7edf5 }, { name: 'أحمر', color: 0xe10600 }], power: 1500, accelerationTime: 2.4, maxSpeed: 420, acceleration: 10.1, braking: 43, handling: 7.8, stability: 9.2, unlockCost: 6800, stats: [100, 94, 78], shape: 2 },
-      { name: 'YG Stellar Hybrid', className: 'V8 هايبرد · أداء حلبات', procedural: true, color: 0xff7629, colorOptions: [{ name: 'برتقالي', color: 0xff7629 }, { name: 'أصفر', color: 0xffd12e }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أسود', color: 0x15191e }], power: 903, accelerationTime: 2.8, maxSpeed: 350, acceleration: 9.4, braking: 41, handling: 9.1, stability: 8.5, unlockCost: 3400, stats: [88, 88, 91], shape: 3 },
-      { name: 'YG Blaze RS', className: 'بوكسر 6 · سيارة حلبات', procedural: true, color: 0xe10600, colorOptions: [{ name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أخضر', color: 0x4c9a67 }, { name: 'أسود', color: 0x15191e }], power: 518, accelerationTime: 3.2, maxSpeed: 296, acceleration: 7.6, braking: 45, handling: 9.8, stability: 9.3, unlockCost: 2900, stats: [74, 80, 98], shape: 4 },
-      { name: 'YG Meteor One', className: 'V6 هايبرد · تقنية الحلبات', procedural: true, color: 0x15191e, colorOptions: [{ name: 'أسود كربوني', color: 0x15191e }, { name: 'فضي', color: 0xc8d0d8 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أحمر', color: 0xe10600 }], power: 1063, accelerationTime: 2.9, maxSpeed: 352, acceleration: 9.5, braking: 43, handling: 9, stability: 9.2, unlockCost: 5100, stats: [89, 87, 90], shape: 5 },
-      { name: 'YG Storm Coupé', className: 'توين تيربو · كوبيه', procedural: true, color: 0xe7edf5, colorOptions: [{ name: 'أبيض', color: 0xe7edf5 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أحمر', color: 0xe10600 }, { name: 'أسود', color: 0x15191e }], power: 503, accelerationTime: 3.9, maxSpeed: 290, acceleration: 7.4, braking: 40, handling: 8.8, stability: 8.7, unlockCost: 2200, stats: [72, 72, 88], shape: 6 },
-      { name: 'YG Raiden GT', className: 'V6 توين تيربو · دفع رباعي', procedural: true, color: 0x1765d1, colorOptions: [{ name: 'أزرق', color: 0x1765d1 }, { name: 'فضي', color: 0xc8d0d8 }, { name: 'أحمر', color: 0xe10600 }, { name: 'أسود', color: 0x15191e }], power: 565, accelerationTime: 2.9, maxSpeed: 315, acceleration: 8.4, braking: 40, handling: 8.7, stability: 8.9, unlockCost: 1800, stats: [79, 85, 87], shape: 7 },
-      { name: 'YG Zenith V10', className: 'V10 · دفع رباعي', procedural: true, color: 0xe10600, colorOptions: [{ name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أسود', color: 0x15191e }], power: 602, accelerationTime: 3.1, maxSpeed: 330, acceleration: 8.6, braking: 42, handling: 9.0, stability: 8.8, unlockCost: 2700, stats: [83, 84, 90], shape: 8 },
-      { name: 'YG Nova Turbo', className: 'ست أسطوانات · سيارة رياضية', procedural: true, color: 0xe10600, colorOptions: [{ name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أسود', color: 0x15191e }], power: 320, accelerationTime: 4.9, maxSpeed: 250, acceleration: 6.9, braking: 38, handling: 8.3, stability: 8.1, unlockCost: 1300, stats: [63, 69, 83], shape: 9 },
+      { name: 'YG Inferno X90', className: 'V8 HYBRID · سوبركار', modelPath: 'assets/cars/ferrari-sf90.glb', color: 0xe10600, colorOptions: [{ name: 'أحمر سباق', color: 0xe10600 }, { name: 'أبيض لؤلؤي', color: 0xe7edf5 }, { name: 'أسود كربوني', color: 0x15191e }, { name: 'أزرق كهربائي', color: 0x1765d1 }, { name: 'أصفر', color: 0xffd12e }], power: 1030, accelerationTime: 2.3, maxSpeed: 320, acceleration: 9.6, braking: 38, handling: 8.2, stability: 8.7, unlockCost: 0, stats: [92, 82, 82], shape: 0 },
+      { name: 'YG Fulgor V12', className: 'V12 · تصميم هجومي منخفض', modelPath: 'assets/cars/lamborghini-aventador.glb', color: 0xc3ee08, colorOptions: [{ name: 'أخضر ليموني', color: 0xc3ee08 }, { name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أسود', color: 0x15191e }, { name: 'برتقالي', color: 0xff7629 }], power: 700, accelerationTime: 2.9, maxSpeed: 350, acceleration: 8.4, braking: 42, handling: 8.8, stability: 8.4, unlockCost: 1600, stats: [100, 79, 88], shape: 1 },
+      { name: 'YG Colossus W16', className: 'W16 رباعي التيربو · هايبركار', modelPath: 'assets/cars/bugatti-chiron/scene.gltf', modelYaw: Math.PI / 2, color: 0x1765d1, colorOptions: [{ name: 'أزرق فرنسي', color: 0x1765d1 }, { name: 'أسود كربوني', color: 0x15191e }, { name: 'أبيض لؤلؤي', color: 0xe7edf5 }, { name: 'أحمر', color: 0xe10600 }], power: 1500, accelerationTime: 2.4, maxSpeed: 420, acceleration: 10.1, braking: 43, handling: 7.8, stability: 9.2, unlockCost: 6800, stats: [100, 94, 78], shape: 2 },
+      { name: 'YG Stellar Hybrid', className: 'V8 هايبرد · أداء حلبات', modelPath: 'assets/cars/mclaren-p1.glb', preciseBounds: true, color: 0xff7629, colorOptions: [{ name: 'برتقالي', color: 0xff7629 }, { name: 'أصفر', color: 0xffd12e }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أسود', color: 0x15191e }], power: 903, accelerationTime: 2.8, maxSpeed: 350, acceleration: 9.4, braking: 41, handling: 9.1, stability: 8.5, unlockCost: 3400, stats: [88, 88, 91], shape: 3 },
+      { name: 'YG Blaze RS', className: 'بوكسر 6 · سيارة حلبات', modelPath: 'assets/cars/porsche-911-gt3-rs.glb', color: 0xe10600, colorOptions: [{ name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أخضر', color: 0x4c9a67 }, { name: 'أسود', color: 0x15191e }], power: 518, accelerationTime: 3.2, maxSpeed: 296, acceleration: 7.6, braking: 45, handling: 9.8, stability: 9.3, unlockCost: 2900, stats: [74, 80, 98], shape: 4 },
+      { name: 'YG Meteor One', className: 'V6 هايبرد · تقنية الحلبات', modelPath: 'assets/cars/mercedes-amg-one.glb', color: 0x15191e, colorOptions: [{ name: 'أسود كربوني', color: 0x15191e }, { name: 'فضي', color: 0xc8d0d8 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أحمر', color: 0xe10600 }], power: 1063, accelerationTime: 2.9, maxSpeed: 352, acceleration: 9.5, braking: 43, handling: 9, stability: 9.2, unlockCost: 5100, stats: [89, 87, 90], shape: 5 },
+      { name: 'YG Storm Coupé', className: 'توين تيربو · كوبيه', modelPath: 'assets/cars/bmw-m4/scene.gltf', color: 0xe7edf5, colorOptions: [{ name: 'أبيض', color: 0xe7edf5 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أحمر', color: 0xe10600 }, { name: 'أسود', color: 0x15191e }], power: 503, accelerationTime: 3.9, maxSpeed: 290, acceleration: 7.4, braking: 40, handling: 8.8, stability: 8.7, unlockCost: 2200, stats: [72, 72, 88], shape: 6 },
+      { name: 'YG Raiden GT', className: 'V6 توين تيربو · دفع رباعي', modelPath: 'assets/cars/nissan-gtr.glb', color: 0x1765d1, colorOptions: [{ name: 'أزرق', color: 0x1765d1 }, { name: 'فضي', color: 0xc8d0d8 }, { name: 'أحمر', color: 0xe10600 }, { name: 'أسود', color: 0x15191e }], power: 565, accelerationTime: 2.9, maxSpeed: 315, acceleration: 8.4, braking: 40, handling: 8.7, stability: 8.9, unlockCost: 1800, stats: [79, 85, 87], shape: 7 },
+      { name: 'YG Zenith V10', className: 'V10 · دفع رباعي', modelPath: 'assets/cars/audi-r8/scene.gltf', modelYaw: Math.PI / 2, paintMaterial: 'Metallic_3', color: 0xe10600, colorOptions: [{ name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أسود', color: 0x15191e }], power: 602, accelerationTime: 3.1, maxSpeed: 330, acceleration: 8.6, braking: 42, handling: 9.0, stability: 8.8, unlockCost: 2700, stats: [83, 84, 90], shape: 0 },
+      { name: 'YG Nova Turbo', className: 'ست أسطوانات · سيارة رياضية', modelPath: 'assets/cars/toyota-supra.glb', modelYaw: Math.PI / 2, paintMesh: 'CarPaint', color: 0xe10600, colorOptions: [{ name: 'أحمر', color: 0xe10600 }, { name: 'أبيض', color: 0xe7edf5 }, { name: 'أزرق', color: 0x1765d1 }, { name: 'أسود', color: 0x15191e }], power: 320, accelerationTime: 4.9, maxSpeed: 250, acceleration: 6.9, braking: 38, handling: 8.3, stability: 8.1, unlockCost: 1300, stats: [63, 69, 83], shape: 1 },
       { name: 'Yahya Skyblade X-1', className: 'سيارة طائرة · نموذج Three.js إجرائي', isFlyingCar: true, color: 0x18b9ce, colorOptions: [{ name: 'سماوي نفاث', color: 0x18b9ce }, { name: 'فضي لؤلؤي', color: 0xc8d0d8 }, { name: 'أحمر مجري', color: 0xe10600 }, { name: 'أسود كربوني', color: 0x15191e }], power: 1420, accelerationTime: 2.1, maxSpeed: 360, acceleration: 10.2, braking: 46, handling: 9.2, stability: 9.4, unlockCost: 0, stats: [100, 94, 92], shape: 0 }
     ];
     const FLYING_CAR_INDEX = cars.findIndex(car => car.isFlyingCar);
     const carDesigns = [
       { width: 1.02, front: 0.94, mid: 1.02, rear: 1.03, roof: 1.03, cabinShift: -0.16, cabinLength: 0.96, spoiler: 'active', grille: 'wide', sideIntake: 'scoop', accent: 0xf6f1e8 },
       { width: 1.05, front: 1.08, mid: 1.02, rear: 1.02, roof: 0.88, cabinShift: -0.04, cabinLength: 0.82, spoiler: 'lip', grille: 'low', sideIntake: 'blade', accent: 0x15191e },
-      { width: 1.1, front: 1.05, mid: 1.08, rear: 1.06, roof: 1.13, cabinShift: -0.28, cabinLength: 1.16, spoiler: 'deployable', grille: 'oval', sideIntake: 'chrome', accent: 0xd8b45a },
+      { width: 1.1, front: 1.05, mid: 1.08, rear: 1.06, roof: 1.13, cabinShift: -0.28, cabinLength: 1.16, spoiler: 'deployable', grille: 'horseshoe', sideIntake: 'chrome', accent: 0xd8b45a },
       { width: 0.98, front: 0.92, mid: 1, rear: 1.04, roof: 1.04, cabinShift: -0.08, cabinLength: 1.02, spoiler: 'active', grille: 'wide', sideIntake: 'scoop', accent: 0x171b22 },
       { width: 0.99, front: 0.95, mid: 0.98, rear: 1.12, roof: 0.94, cabinShift: 0.24, cabinLength: 0.91, spoiler: 'ducktail', grille: 'oval', sideIntake: 'simple', accent: 0x15191e },
-      { width: 1.12, front: 1.09, mid: 1.05, rear: 1.13, roof: 1.03, cabinShift: 0.02, cabinLength: 0.94, spoiler: 'gt-wing', grille: 'slats-dark', sideIntake: 'angular', accent: 0xe10600 },
-      { width: 1.08, front: 1.12, mid: 1.02, rear: 1.03, roof: 1.01, cabinShift: -0.14, cabinLength: 0.98, spoiler: 'lip', grille: 'split', sideIntake: 'vertical', accent: 0xe7edf5 },
-      { width: 1.06, front: 1.07, mid: 1.03, rear: 1.12, roof: 0.98, cabinShift: -0.23, cabinLength: 0.94, spoiler: 'ducktail', grille: 'slats', sideIntake: 'scoop', accent: 0xd9e1e8 },
-      { width: 1.04, front: 0.98, mid: 1.04, rear: 1.08, roof: 0.92, cabinShift: -0.1, cabinLength: 0.9, spoiler: 'gt-wing', grille: 'wide', sideIntake: 'blade', accent: 0x15191e },
-      { width: 0.97, front: 1.02, mid: 0.99, rear: 1.0, roof: 1.06, cabinShift: 0.1, cabinLength: 1.04, spoiler: 'lip', grille: 'split', sideIntake: 'simple', accent: 0xe7edf5 }
+      { width: 1.12, front: 1.09, mid: 1.05, rear: 1.13, roof: 1.03, cabinShift: 0.02, cabinLength: 0.94, spoiler: 'gt-wing', grille: 'v-motion', sideIntake: 'angular', accent: 0xe10600 },
+      { width: 1.08, front: 1.12, mid: 1.02, rear: 1.03, roof: 1.01, cabinShift: -0.14, cabinLength: 0.98, spoiler: 'lip', grille: 'kidney', sideIntake: 'vertical', accent: 0xe7edf5 },
+      { width: 1.06, front: 1.07, mid: 1.03, rear: 1.12, roof: 0.98, cabinShift: -0.23, cabinLength: 0.94, spoiler: 'ducktail', grille: 'panamericana', sideIntake: 'scoop', accent: 0xd9e1e8 }
     ];
     const difficultyLevels = [
       { id: 'easy', label: 'سهل', aiSpeed: 0.57, traffic: 0.72, reward: 0.8, rivalSpeed: 155, aggression: 0.05 },
@@ -2330,12 +2344,6 @@
       if (customCarModels.has(index)) return customCarModels.get(index);
       if (carModelLoads.has(index)) return carModelLoads.get(index);
       const carData = cars[index];
-      if (carData.procedural) {
-        const model = createSupercar(carData, index);
-        customCarModels.set(index, model);
-        renderCarThumbnail(index);
-        return model;
-      }
       if (carData.isFlyingCar) {
         const model = createFlyingCar(carData, index);
         customCarModels.set(index, model);
@@ -3067,20 +3075,22 @@
         ? [[-0.54, -0.12], [-0.46, 0.04], [0.46, 0.04], [0.54, -0.12], [0.42, -0.19], [-0.42, -0.19]]
         : [[-0.44, -0.16], [-0.36, 0.13], [0.36, 0.13], [0.44, -0.16], [0.27, -0.22], [-0.27, -0.22]];
       addCurvedPanel(group, grilleShape, [0, 0.55, -2.24], carbon);
-      if (design.grille === 'oval') {
-        const grilleRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 8, 28), accent);
-        grilleRing.scale.y = 0.62;
-        grilleRing.position.set(0, 0.56, -2.255);
+      if (design.grille === 'horseshoe' || design.grille === 'oval') {
+        const grilleRing = new THREE.Mesh(
+          new THREE.TorusGeometry(design.grille === 'horseshoe' ? 0.3 : 0.22, 0.055, 8, 28),
+          design.grille === 'horseshoe' ? accent : carbon
+        );
+        grilleRing.position.set(0, 0.58, -2.255);
         group.add(grilleRing);
-      } else if (design.grille === 'split') {
-        for (const row of [0, 1]) {
-          const splitBar = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.02), row ? carbon : accent);
-          splitBar.position.set(0, 0.5 + row * 0.1, -2.26);
-          group.add(splitBar);
+      } else if (design.grille === 'kidney') {
+        for (const side of [-1, 1]) {
+          const kidney = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 8, 20), carbon);
+          kidney.position.set(side * 0.19, 0.55, -2.255);
+          group.add(kidney);
         }
-      } else if (design.grille === 'slats' || design.grille === 'slats-dark') {
+      } else if (design.grille === 'panamericana' || design.grille === 'v-motion') {
         for (let slat = -3; slat <= 3; slat++) {
-          const grilleSlat = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.26, 0.018), design.grille === 'slats' ? accent : rim);
+          const grilleSlat = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.26, 0.018), design.grille === 'panamericana' ? accent : rim);
           grilleSlat.position.set(slat * 0.105, 0.54, -2.26);
           group.add(grilleSlat);
         }
@@ -3169,7 +3179,7 @@
         }
       }
 
-      const exhaustCount = design.grille === 'slats' || design.grille === 'oval' ? 4 : 2;
+      const exhaustCount = design.grille === 'panamericana' || design.grille === 'horseshoe' ? 4 : 2;
       for (let index = 0; index < exhaustCount; index++) {
         const x = exhaustCount === 4 ? (index - 1.5) * 0.25 : (index === 0 ? -1 : 1) * 0.39;
         const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.18, 16), rim);
@@ -3355,11 +3365,6 @@
         const flyingCar = createFlyingCar(carData, carIndex, appearance);
         if (Number.isInteger(appearance?.number)) addRaceNumberPanels(flyingCar, appearance.number);
         return flyingCar;
-      }
-      if (carData.procedural) {
-        const supercar = createSupercar(carData, carIndex, appearance);
-        if (Number.isInteger(appearance?.number)) addRaceNumberPanels(supercar, appearance.number);
-        return supercar;
       }
       const modelIndex = carIndex >= 0 ? carIndex : selectedIndex;
       const model = customCarModels.get(modelIndex);
@@ -4369,6 +4374,7 @@
     let commentaryHideTimer = null;
     let commentaryVoices = { ar: null, en: null };
     let commentaryVoiceWarned = false;
+    let commentaryArabicFailed = false;
     let commentaryMode = 'mix';
     try {
       const saved = localStorage.getItem(COMMENTARY_STORAGE_KEY);
@@ -4388,7 +4394,7 @@
       if (!element) return;
       if (!speechSupported) { element.textContent = 'المتصفح لا يدعم الصوت · التعليق مكتوب فقط'; return; }
       if (total === 0) { element.textContent = 'جاري البحث عن الأصوات…'; return; }
-      const ar = commentaryVoices.ar ? `عربي ✓ (${commentaryVoices.ar.name.replace(/^Microsoft\s+/i, '').split(/[ -]/)[0]})` : 'عربي ✗';
+      const ar = commentaryVoices.ar ? `عربي ✓ (${commentaryVoices.ar.name.replace(/^Microsoft\s+/i, '').split(/[ -]/)[0]})` : (/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'عربي · صوت الهاتف' : 'عربي ✗');
       const en = commentaryVoices.en ? `English ✓ (${commentaryVoices.en.name.replace(/^(Microsoft|Google)\s+/i, '').split(/[ -]/)[0]})` : 'English ✗';
       element.textContent = `${ar} · ${en}`;
     }
@@ -4417,7 +4423,12 @@
       let lang = line.lang;
       let text = line.text;
       let voice = commentaryVoices[lang];
-      if (!voice && lang === 'ar' && line.englishText) {
+      // Phones often list no Arabic voice although their speech engine can read Arabic:
+      // try Arabic first there, and fall back to English only if the phone refuses.
+      const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+      if (!voice && lang === 'ar' && isPhone && !commentaryArabicFailed) {
+        voice = null;
+      } else if (!voice && lang === 'ar' && line.englishText) {
         // No Arabic voice installed: the subtitle stays Arabic, the voice speaks English.
         if (!commentaryVoiceWarned) {
           commentaryVoiceWarned = true;
@@ -4435,7 +4446,10 @@
         utterance.pitch = 1.05;
         const master = (audioState.volumes?.master ?? 70) / 100;
         utterance.volume = Math.max(0.2, Math.min(1, master * 1.25));
-        utterance.onerror = event => console.warn('Commentary voice error:', event.error);
+        utterance.onerror = event => {
+          console.warn('Commentary voice error:', event.error);
+          if (lang === 'ar' && !voice && /language|synthesis/i.test(String(event.error))) commentaryArabicFailed = true;
+        };
         currentUtterance = utterance;
         speechSynthesis.resume(); // Chrome can get stuck in "paused"
         speechSynthesis.speak(utterance);
