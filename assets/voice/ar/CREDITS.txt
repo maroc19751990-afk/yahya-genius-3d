@@ -1,0 +1,3 @@
+Arabic voice lines generated with Piper (https://github.com/rhasspy/piper),
+voice "kareem" (ar_JO, medium) from rhasspy/piper-voices.
+Dataset: https://github.com/AliMokhammad/arabicttstrain/ (see its licence).

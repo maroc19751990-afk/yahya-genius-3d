@@ -1156,7 +1156,7 @@
       stepFlightPhysics
     } from './flight-physics.mjs?v=20261207d';
     import { createRaceTimeline } from './fixed-step.mjs?v=20261201l';
-    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221c';
+    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221d';
     import { chooseBlockingLane, sideBump, rivalBoost, REVENGE_SECONDS, rivalTargetSpeed, shouldRivalNitro, approachSpeed, RIVAL_NITRO_SECONDS } from './rival-ai.mjs?v=20261201l';
     import { createLanRace, lanSlotLateral, predictRemoteDistance } from './lan-race.mjs?v=20261201l';
     import { advanceRaceProgress, didPlayerFinishRace, rankRaceParticipants } from './race-results.mjs?v=20261201l';
@@ -4419,6 +4419,52 @@
     let chosenVoiceName = '';
     try { chosenVoiceName = localStorage.getItem(COMMENTARY_VOICE_KEY) || ''; } catch (error) { /* keep automatic */ }
     const VOICE_LANG_NAMES = { ar: 'العربية', fr: 'الفرنسية', en: 'الإنجليزية' };
+    // Recorded Arabic voice (Younes), shipped with the game: Arabic works on every phone and PC,
+    // even when the device has no Arabic voice installed.
+    const RECORDED_VOICE = '__recorded_ar__';
+    const ARABIC_VOICE_BASE = 'assets/voice/ar/';
+    let arabicVoicePack = null;
+    let recordedAudio = null;
+    const textKey = text => {
+      let hash = 0x811c9dc5;
+      for (const byte of new TextEncoder().encode(text)) { hash ^= byte; hash = Math.imul(hash, 0x01000193) >>> 0; }
+      return hash.toString(16).padStart(8, '0');
+    };
+    fetch(`${ARABIC_VOICE_BASE}manifest.json`)
+      .then(response => (response.ok ? response.json() : null))
+      .then(manifest => {
+        if (!manifest) return;
+        arabicVoicePack = { c: new Set(manifest.c), f: new Set(manifest.f) };
+        if (speechSupported) refreshCommentaryVoices(); else updateCommentaryVoiceStatus();
+      })
+      .catch(() => { /* no recorded pack: device voices only */ });
+    // Auto: the recorded voice when the device has no Arabic voice; the player can also pick it.
+    function useRecordedArabic() {
+      if (!arabicVoicePack) return false;
+      if (chosenVoiceName === RECORDED_VOICE) return true;
+      if (chosenVoiceName) return false;
+      return !commentaryVoices.ar;
+    }
+    function playRecorded(url, { rate = 1, interrupt = true } = {}) {
+      return new Promise(resolve => {
+        if (recordedAudio && !recordedAudio.paused && !interrupt) { resolve(false); return; }
+        recordedAudio?.pause();
+        const audio = new Audio(url);
+        audio.preservesPitch = false;
+        audio.mozPreservesPitch = false;
+        audio.webkitPreservesPitch = false;
+        audio.playbackRate = rate;
+        audio.volume = Math.max(0.2, Math.min(1, ((audioState.volumes?.master ?? 70) / 100) * 1.25));
+        audio.onended = audio.onerror = () => resolve(true);
+        recordedAudio = audio;
+        audio.play().catch(() => resolve(false));
+      });
+    }
+    function recordedCommentaryUrl(text) {
+      if (!arabicVoicePack || !text) return null;
+      const key = textKey(text);
+      return arabicVoicePack.c.has(key) ? `${ARABIC_VOICE_BASE}c/${key}.mp3` : null;
+    }
     const voiceLangOf = voice => (String(voice?.lang || '').toLowerCase().match(/^[a-z]+/) || [''])[0];
     let commentaryVoiceWarned = false;
     let commentaryArabicFailed = false;
@@ -4442,7 +4488,7 @@
       if (!element) return;
       if (!speechSupported) { element.textContent = 'المتصفح لا يدعم الصوت · التعليق مكتوب فقط'; return; }
       if (total === 0) { element.textContent = 'جاري البحث عن الأصوات…'; return; }
-      const ar = commentaryVoices.ar ? `عربي ✓ (${commentaryVoices.ar.name.replace(/^Microsoft\s+/i, '').split(/[ -]/)[0]})` : (/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'عربي · صوت الهاتف' : 'عربي ✗');
+      const ar = useRecordedArabic() ? 'عربي ✓ (يونس · صوت مسجّل)' : commentaryVoices.ar ? `عربي ✓ (${commentaryVoices.ar.name.replace(/^Microsoft\s+/i, '').split(/[ -]/)[0]})` : (/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'عربي · صوت الهاتف' : 'عربي ✗');
       const en = commentaryVoices.en ? `English ✓ (${commentaryVoices.en.name.replace(/^(Microsoft|Google)\s+/i, '').split(/[ -]/)[0]})` : 'English ✗';
       const fr = commentaryVoices.fr ? 'Français ✓' : 'Français ✗';
       element.textContent = `${ar} · ${fr} · ${en}`;
@@ -4467,17 +4513,20 @@
       if (select.dataset.key === key) return;
       select.dataset.key = key;
       select.replaceChildren(new Option('تلقائي', ''));
+      if (arabicVoicePack) select.add(new Option('العربية · يونس (صوت مسجّل، يعمل في كل الأجهزة)', RECORDED_VOICE));
       for (const voice of usable) {
         const label = `${VOICE_LANG_NAMES[voiceLangOf(voice)]} · ${voice.name.replace(/^(Microsoft|Google)\s+/i, '').replace(/\s+-\s+.*$/, '')}`;
         select.add(new Option(label, voice.name));
       }
-      select.value = usable.some(voice => voice.name === chosenVoiceName) ? chosenVoiceName : '';
+      select.value = chosenVoiceName === RECORDED_VOICE && arabicVoicePack ? RECORDED_VOICE
+        : usable.some(voice => voice.name === chosenVoiceName) ? chosenVoiceName : '';
     }
 
     // Which voice speaks, and in which language: the player's choice, else the chosen language,
     // else the first language this device really has a voice for (never another language's text).
     function resolveCommentaryVoice(lang) {
       const voices = speechSupported ? speechSynthesis.getVoices() : [];
+      if (chosenVoiceName === RECORDED_VOICE && arabicVoicePack) return { voice: null, lang: 'ar', recorded: true };
       const chosen = chosenVoiceName && voices.find(voice => voice.name === chosenVoiceName);
       if (chosen && ['ar', 'fr', 'en'].includes(voiceLangOf(chosen))) return { voice: chosen, lang: voiceLangOf(chosen) };
       if (commentaryVoices[lang]) return { voice: commentaryVoices[lang], lang };
@@ -4497,8 +4546,17 @@
     let currentUtterance = null; // kept alive on purpose: Chrome can stop speaking if it is garbage-collected
 
     function speakCommentary(line) {
-      if (!speechSupported || !audioState.enabled) return;
-      if (!commentaryVoices.ar && !commentaryVoices.en) refreshCommentaryVoices();
+      if (!audioState.enabled) return;
+      if (!speechSupported && !arabicVoicePack) return;
+      if (speechSupported && !commentaryVoices.ar && !commentaryVoices.en) refreshCommentaryVoices();
+      const arabicText = line.lang === 'ar' ? line.text : line.texts?.ar;
+      const wantsArabic = line.lang === 'ar' || (chosenVoiceName === RECORDED_VOICE && arabicText);
+      const recordedUrl = wantsArabic && useRecordedArabic() ? recordedCommentaryUrl(arabicText) : null;
+      if (recordedUrl) {
+        if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+        playRecorded(recordedUrl, { rate: 1.04, interrupt: line.priority >= 2 });
+        return;
+      }
       let lang = line.lang;
       let text = line.text;
       const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -5775,7 +5833,10 @@
         includeRival: progress.raceMode !== 'timeTrial',
         gender,
         speechLang: commentaryMode === 'en' || commentaryMode === 'fr' ? commentaryMode : 'ar',
-        preferredVoice: chosenVoiceName
+        preferredVoice: chosenVoiceName === RECORDED_VOICE ? '' : chosenVoiceName,
+        recordedArabic: (commentaryMode !== 'en' && commentaryMode !== 'fr' && useRecordedArabic())
+          ? (lineGender, id) => (arabicVoicePack.f.has(`${lineGender[0]}${id}`) ? `${ARABIC_VOICE_BASE}f/${lineGender[0]}${id}.mp3` : null)
+          : null
       });
       if (mode !== 'garage') return;
       await startRace();
@@ -6374,6 +6435,7 @@
       chosenVoiceName = event.target.value;
       try { localStorage.setItem(COMMENTARY_VOICE_KEY, chosenVoiceName); } catch (error) { /* not saved */ }
       commentaryVoiceWarned = false;
+      updateCommentaryVoiceStatus();
       const picked = resolveCommentaryVoice(commentaryMode === 'en' || commentaryMode === 'fr' ? commentaryMode : 'ar');
       const preview = { lang: picked.lang, text: COMMENTARY_PREVIEW[picked.lang], texts: COMMENTARY_PREVIEW, priority: 3 };
       showCommentary(preview);

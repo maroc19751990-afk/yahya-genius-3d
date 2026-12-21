@@ -51,6 +51,8 @@ export function buildFocusDialogue({ name = '', number = 7, includeRival = true,
     { who: 'driver', intensity: 5, shout: true, act: 'fist', en: 'I am!', fr: `Moi !`, ar: 'أنا!' },
     { who: 'coach', intensity: 5, shout: true, act: 'flash', en: 'Then go out there and make history! GO!', fr: `Alors vas-y et entre dans l'histoire ! VAS-Y !`, ar: g('إذن اخرج إلى هناك واصنع التاريخ! انطلق!', 'إذن اخرجي إلى هناك واصنعي التاريخ! انطلقي!') }
   ];
+  // id: the line's place in the full script, used to find its recorded Arabic audio.
+  lines.forEach((line, index) => { line.id = index; });
   return includeRival ? lines : lines.filter(line => !line.rival);
 }
 
@@ -505,6 +507,24 @@ function speak(line, speaker = {}) {
   });
 }
 
+// Recorded Arabic line (shipped with the game). The playback speed also moves the pitch:
+// lower for the old coach, higher for the young driver.
+function playRecordedLine(url, rate = 1) {
+  if (typeof Audio === 'undefined') return Promise.resolve();
+  return new Promise(resolve => {
+    const audio = new Audio(url);
+    audio.preservesPitch = false;
+    audio.mozPreservesPitch = false;
+    audio.webkitPreservesPitch = false;
+    audio.playbackRate = rate;
+    const safety = setTimeout(resolve, 14000);
+    audio.onended = audio.onerror = () => { clearTimeout(safety); resolve(); };
+    currentRecorded = audio;
+    audio.play().catch(() => { clearTimeout(safety); resolve(); });
+  });
+}
+let currentRecorded = null;
+
 // Cinematic score: drone + heartbeat that speed up with the intensity, drums and a crowd roar at the climax.
 function startScore() {
   const AudioCtx = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
@@ -605,7 +625,7 @@ const ACT_CLASSES = ['point', 'fist', 'red', 'glint-on', 'mind-on', 'trophy', 's
 
 // Plays the scene; resolves when it ends or the player skips it.
 // speechLang: 'ar' = the coach and driver speak Arabic (falls back to English without an Arabic voice); 'en' = English.
-export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9ce', includeRival = true, gender = 'male', speechLang = 'ar', preferredVoice = '' } = {}) {
+export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9ce', includeRival = true, gender = 'male', speechLang = 'ar', preferredVoice = '', recordedArabic = null } = {}) {
   if (typeof document === 'undefined') return;
   const female = gender === 'female';
   const lines = buildFocusDialogue({ name, number, includeRival, gender }).map(line => ({ ...line, female }));
@@ -645,7 +665,7 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
 
   let skipped = false;
   let advance = null;
-  const interrupt = () => { window.speechSynthesis?.cancel(); advance?.(); };
+  const interrupt = () => { window.speechSynthesis?.cancel(); currentRecorded?.pause(); advance?.(); };
   const skip = () => { skipped = true; interrupt(); };
   root.querySelector('[data-act="next"]').addEventListener('click', interrupt);
   root.querySelector('[data-act="skip"]').addEventListener('click', skip);
@@ -702,7 +722,7 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
     arBox.classList.add('fade');
     enLine.classList.add('fade');
     await wait(500);
-    const heardLang = (line.who === 'coach' ? voices.coach : voices.driver).lang;
+    const heardLang = recordedArabic ? 'ar' : (line.who === 'coach' ? voices.coach : voices.driver).lang;
     enLine.textContent = `${line.who === 'coach' ? 'COACH' : (spokenName(name) === 'Champ' ? 'DRIVER' : spokenName(name).toUpperCase())}: ${heardLang === 'fr' && line.fr ? line.fr : line.en}`;
     whoEl.textContent = line.who === 'coach' ? 'المدرب:' : (female ? 'السائقة:' : 'السائق:');
     textEl.textContent = line.ar;
@@ -722,7 +742,10 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
       score.roar();
     }
     const minTime = wait(subtitleDurationMs(line.ar));
-    const spoken = speak(line, line.who === 'coach' ? voices.coach : voices.driver)
+    const recordedUrl = recordedArabic ? recordedArabic(gender, line.id) : null;
+    const spoken = (recordedUrl
+      ? playRecordedLine(recordedUrl, line.who === 'coach' ? 0.9 : (female ? 1.16 : 1.05))
+      : speak(line, line.who === 'coach' ? voices.coach : voices.driver))
       .then(() => speaker.classList.remove('speaking'));
     await Promise.race([
       Promise.all([minTime, spoken.then(() => wait(800))]),
@@ -734,6 +757,7 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
 
   // Closing: wide shot, then fade to black.
   window.speechSynthesis?.cancel();
+  currentRecorded?.pause();
   root.classList.remove(...ACT_CLASSES);
   for (const person of [coach, driver]) {
     person.removeAttribute('filter');
