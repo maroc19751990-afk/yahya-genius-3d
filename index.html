@@ -4509,7 +4509,7 @@
       const usable = voices
         .filter(voice => voiceLangOf(voice) in order)
         .sort((a, b) => order[voiceLangOf(a)] - order[voiceLangOf(b)] || a.name.localeCompare(b.name));
-      const key = usable.map(voice => voice.name).join('|');
+      const key = (arabicVoicePack ? 'recorded|' : '') + usable.map(voice => voice.name).join('|');
       if (select.dataset.key === key) return;
       select.dataset.key = key;
       select.replaceChildren(new Option('تلقائي', ''));
