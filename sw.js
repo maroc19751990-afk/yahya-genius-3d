@@ -2,7 +2,7 @@
 // - Game code (html/mjs): network first, so your edits show up right away; cache is the offline fallback.
 // - Three.js from the CDN and files in assets/: cache first (they never change), saved the first time they load.
 // Bump CACHE_VERSION when you want every player to drop the old cache.
-const CACHE_VERSION = 'yg3d-v19';
+const CACHE_VERSION = 'yg3d-v20';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
