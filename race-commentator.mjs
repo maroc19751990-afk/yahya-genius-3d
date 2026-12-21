@@ -1,8 +1,8 @@
-// Race commentator: spoken commentary in Arabic and English.
+// Race commentator: spoken commentary in Arabic, French and English.
 // Pure logic (lines, cooldowns, event detection, voice choice) so it can be unit-tested;
 // index.html speaks the line with the browser's speech engine and shows it as a subtitle.
 
-export const COMMENTATOR_NAME = { ar: 'المعلق يونس', en: 'Younes' };
+export const COMMENTATOR_NAME = { ar: 'المعلق يونس', fr: 'Younes', en: 'Younes' };
 
 // Latin spelling of the AI drivers' names, so the English voice can say them.
 export const DRIVER_NAMES_EN = {
@@ -87,6 +87,83 @@ export const COMMENTARY_LINES = {
     finishOther: [
       'يصل في المركز {pos} من {field}. حاول مرة أخرى، أنت قادر!',
       'انتهى السباق في المركز {pos}. التدريب يصنع الأبطال!'
+    ]
+  },
+  fr: {
+    start: [
+      "Feux éteints, c'est parti !",
+      "Trois, deux, un… ils sont partis ! Quel départ !",
+      "La course est lancée ! Un départ fulgurant !"
+    ],
+    gainPosition: [
+      "Superbe dépassement ! Tu es maintenant P{pos} !",
+      "Il passe comme une fusée ! P{pos} !",
+      "Il n'attend personne ! Le voilà P{pos} !"
+    ],
+    losePosition: [
+      "Oh, il se fait dépasser… retour en P{pos}.",
+      "Attention, tu as reculé en P{pos}.",
+      "Une place perdue, P{pos} maintenant. Ne lâche rien !"
+    ],
+    takeLead: [
+      "Il prend la tête ! P1 !",
+      "Tu mènes la course ! Garde-la !",
+      "En tête ! Le public est debout !"
+    ],
+    loseLead: [
+      "La tête est perdue ! Va le chercher !",
+      "Il a perdu la tête… il reste du temps pour la reprendre !"
+    ],
+    halfway: [
+      "Mi-course ! Tu es P{pos} sur {field}.",
+      "La moitié de la distance. P{pos}, et tout reste possible !"
+    ],
+    finalStretch: [
+      "Dernier kilomètre ! C'est maintenant ou jamais !",
+      "La ligne d'arrivée approche ! Donne tout !",
+      "Dernière ligne droite ! Chaque seconde compte !"
+    ],
+    nitro: [
+      "Nitro ! Regardez cette vitesse !",
+      "Nitro enclenché… il s'envole !",
+      "Nitro activé ! Il avale la route !"
+    ],
+    rivalNitro: [
+      "Un rival enclenche le nitro ! Attention !",
+      "{name} lance le nitro, il veut ta place !"
+    ],
+    hit: [
+      "Contact latéral ! Reste sur la piste !",
+      "Oh, quel choc !",
+      "{name} te percute ! Ne te laisse pas pousser !"
+    ],
+    blocked: [
+      "{name} te bloque ! Trouve une ouverture !",
+      "La porte est fermée ! Change de voie !"
+    ],
+    revenge: [
+      "{name} est furieux ! Il revient sur toi !",
+      "Tu l'as dépassé, et maintenant il veut sa revanche !"
+    ],
+    flightUnlock: [
+      "Le vol est débloqué ! Montre-leur ce que tu sais faire !"
+    ],
+    takeoff: [
+      "La voiture décolle ! Quel spectacle !",
+      "Les ailes s'ouvrent… et il est dans le ciel !"
+    ],
+    finishWin: [
+      "Il gagne ! Champion de la course ! Félicitations !",
+      "Victoire ! Une course de champion !",
+      "P1 sous le drapeau ! Le public est en délire !"
+    ],
+    finishPodium: [
+      "P{pos} à l'arrivée ! Une place sur le podium, belle course !",
+      "P{pos} ! Si proche de la victoire, la prochaine fois sera la bonne !"
+    ],
+    finishOther: [
+      "P{pos} sur {field} à l'arrivée. Recommence, tu peux le faire !",
+      "Course terminée en P{pos}. C'est en s'entraînant qu'on devient champion !"
     ]
   },
   en: {
@@ -243,6 +320,41 @@ export const FEMALE_LINES = {
       'انتهى السباق في المركز {pos}. التدريب يصنع البطلات!'
     ]
   },
+  fr: {
+    gainPosition: [
+      "Superbe dépassement ! Tu es maintenant P{pos} !",
+      "Elle passe comme une fusée ! P{pos} !",
+      "Elle n'attend personne ! La voilà P{pos} !"
+    ],
+    losePosition: [
+      "Oh, elle se fait dépasser… retour en P{pos}.",
+      "Attention, tu as reculé en P{pos}.",
+      "Une place perdue, P{pos} maintenant. Ne lâche rien !"
+    ],
+    takeLead: [
+      "Elle prend la tête ! P1 !",
+      "Tu mènes la course ! Garde-la !",
+      "En tête ! Le public est debout !"
+    ],
+    loseLead: [
+      "La tête est perdue ! Va le chercher !",
+      "Elle a perdu la tête… il reste du temps pour la reprendre !"
+    ],
+    nitro: [
+      "Nitro ! Regardez cette vitesse !",
+      "Nitro enclenché… elle s'envole !",
+      "Nitro activé ! Elle avale la route !"
+    ],
+    takeoff: [
+      "La voiture décolle ! Quel spectacle !",
+      "Les ailes s'ouvrent… et elle est dans le ciel !"
+    ],
+    finishWin: [
+      "Elle gagne ! Championne de la course ! Félicitations !",
+      "Victoire ! Une course de championne !",
+      "P1 sous le drapeau ! Le public est en délire !"
+    ]
+  },
   en: {
     losePosition: [
       "Oh, she's been passed… down to P{pos}.",
@@ -275,7 +387,8 @@ export const FEMALE_LINES = {
   }
 };
 
-export const COMMENTARY_MODES = ['off', 'ar', 'en', 'mix'];
+export const COMMENTARY_MODES = ['off', 'ar', 'fr', 'en', 'mix'];
+export const COMMENTARY_LANGS = ['ar', 'fr', 'en'];
 
 // Events that may cut in even if the commentator just spoke.
 const PRIORITY = { start: 3, finishWin: 3, finishPodium: 3, finishOther: 3, takeLead: 2, loseLead: 2, finalStretch: 2, flightUnlock: 2, halfway: 1 };
@@ -314,27 +427,30 @@ export function createCommentator({ random = Math.random } = {}) {
   }
 
   return {
-    // mode: 'ar' | 'en' | 'mix' | 'off'. Returns { type, lang, text, priority } or null (stay quiet).
+    // mode: 'ar' | 'fr' | 'en' | 'mix' | 'off'. Returns { type, lang, text, priority } or null (stay quiet).
     // gender: 'male' (متسابق) or 'female' (متسابقة).
     say(type, data = {}, timeSeconds = 0, mode = 'ar', gender = 'male') {
       if (mode === 'off' || !COMMENTARY_LINES.ar[type]) return null;
       const priority = PRIORITY[type] || 0;
       if (timeSeconds - (lastByEvent.get(type) ?? -Infinity) < (EVENT_COOLDOWN[type] ?? 6)) return null;
       if (priority < 2 && timeSeconds - lastSpokenAt < MIN_GAP_SECONDS) return null;
-      const lang = mode === 'mix' ? (mixTurn++ % 2 === 0 ? 'ar' : 'en') : (mode === 'en' ? 'en' : 'ar');
+      const lang = mode === 'mix' ? (mixTurn++ % 2 === 0 ? 'ar' : 'en') : (['en', 'fr'].includes(mode) ? mode : 'ar');
       const template = pickTemplate(lang, type, data, gender);
       if (!template) return null;
       lastByEvent.set(type, timeSeconds);
       lastSpokenAt = timeSeconds;
       const englishData = data.name ? { ...data, name: DRIVER_NAMES_EN[data.name] || data.name } : data;
       const text = fillLine(template, lang === 'en' ? englishData : data);
-      // English version of an Arabic line, used when the computer has no Arabic voice installed.
-      let englishText = null;
-      if (lang === 'ar') {
-        const englishTemplate = pickTemplate('en', type, englishData, gender);
-        if (englishTemplate) englishText = fillLine(englishTemplate, englishData);
+      // The same line in the other languages, used when the device has no voice for the chosen one.
+      const texts = { [lang]: text };
+      for (const other of ['ar', 'fr', 'en']) {
+        if (other === lang) continue;
+        const otherData = other === 'ar' ? data : englishData;
+        const otherTemplate = pickTemplate(other, type, otherData, gender);
+        if (otherTemplate) texts[other] = fillLine(otherTemplate, otherData);
       }
-      return { type, lang, text, englishText, priority };
+      const englishText = lang === 'ar' ? (texts.en || null) : null;
+      return { type, lang, text, englishText, texts, priority };
     },
     reset() {
       lastSpokenAt = -Infinity;
@@ -411,7 +527,7 @@ export function pickVoice(voices = [], lang = 'ar') {
     let points = 0;
     if (/natural|neural|online/i.test(name)) points += 6;
     if (/google/i.test(name)) points += 3;
-    if (/hamed|naayf|shakir|omar|moaz|jamal|ali|guy|ryan|davis|andrew|christopher|david|mark|uk english male/i.test(name)) points += 2;
+    if (/hamed|naayf|shakir|omar|moaz|jamal|ali|guy|ryan|davis|andrew|christopher|david|mark|uk english male|paul|henri|remy|thomas|gerard|yves|antoine/i.test(name)) points += 2;
     if (lang === 'ar' && /ar-(sa|ma|eg|ae)/i.test(voice.lang)) points += 1;
     if (lang === 'en' && /en-(gb|us)/i.test(voice.lang)) points += 1;
     return points;

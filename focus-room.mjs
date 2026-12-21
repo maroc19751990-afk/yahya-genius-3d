@@ -35,21 +35,21 @@ export function buildFocusDialogue({ name = '', number = 7, includeRival = true,
   const enName = spokenName(name);
   const year = COACH_TITLE_YEAR;
   const lines = [
-    { who: 'coach', intensity: 2, shout: true, en: `${enName}! Look at me. Look at me!`, ar: `${arName}! ${g('انظر إليّ… انظر إليّ!', 'انظري إليّ… انظري إليّ!')}` },
-    { who: 'coach', intensity: 2, act: 'trophy', en: `I won this title in ${year}. I know exactly what you feel right now.`, ar: `فزت بهذا اللقب سنة ${year}، وأعرف تمامًا ما ${g('تشعر', 'تشعرين')} به الآن.` },
-    { who: 'coach', intensity: 4, shout: true, act: 'point', en: 'You remind me of my youth! The same fire in your eyes!', ar: g('أنت تذكّرني بشبابي! نفس النار في عينيك!', 'أنتِ تذكّرينني بشبابي! نفس النار في عينيكِ!') },
-    { who: 'coach', intensity: 3, en: 'Three years of training. Every early morning. Every crash. It was all for today.', ar: 'ثلاث سنوات من التدريب. كل صباح باكر، وكل حادث… كل ذلك كان من أجل هذا اليوم.' },
-    { who: 'coach', intensity: 4, shout: true, act: 'point', en: 'This is your chance. The company chose you to be the champion!', ar: g('هذه فرصتك. الشركة اختارتك لتكون البطل!', 'هذه فرصتكِ. الشركة اختارتكِ لتكوني البطلة!') },
-    { who: 'driver', intensity: 2, act: 'glint', en: "I know, coach. I won't let you down.", ar: 'أعرف أيها المدرب. لن أخذلك.' },
-    { who: 'coach', intensity: 4, rival: true, act: 'red', en: `Listen to me. Rival number ${RIVAL_NUMBER}. He represents the rival company.`, ar: `${g('اسمعني', 'اسمعيني')} جيدًا. المنافس رقم ${RIVAL_NUMBER}، إنه ممثل الشركة المنافسة.` },
-    { who: 'coach', intensity: 3, rival: true, act: 'red', en: "He's fast, he doesn't play fair, and he thinks this race is already his.", ar: 'إنه سريع، ولا يلعب بشرف، ويظن أن هذا السباق محسوم له.' },
-    { who: 'coach', intensity: 4, shout: true, rival: true, act: 'point', en: `Focus on number ${RIVAL_NUMBER}. Stay on his tail, and in the last corner… you take him!`, ar: g(`ركّز مع رقم ${RIVAL_NUMBER}. ابقَ خلفه مباشرة، وفي آخر منعطف… تتجاوزه!`, `ركّزي مع رقم ${RIVAL_NUMBER}. ابقَي خلفه مباشرة، وفي آخر منعطف… تتجاوزينه!`) },
-    { who: 'driver', intensity: 3, rival: true, act: 'mind', en: "I've already calculated his braking points. He won't see me coming.", ar: `لقد حسبت نقاط فرملته مسبقًا. لن يراني وأنا ${g('قادم', 'قادمة')}.` },
-    { who: 'coach', intensity: 4, en: `Car number ${number} is ready. The whole team believes in you. The crowd is waiting!`, ar: `السيارة رقم ${number} جاهزة. ${g('الفريق كله يؤمن بك، والجمهور ينتظرك!', 'الفريق كله يؤمن بكِ، والجمهور ينتظركِ!')}` },
-    { who: 'coach', intensity: 5, shout: true, act: 'point', en: 'You must win this race! You hear me? You must win!', ar: g('يجب أن تفوز بهذا السباق! هل تسمعني؟ يجب أن تفوز!', 'يجب أن تفوزي بهذا السباق! هل تسمعينني؟ يجب أن تفوزي!') },
-    { who: 'coach', intensity: 5, shout: true, en: "Who's going to win today?", ar: 'من سيفوز اليوم؟' },
-    { who: 'driver', intensity: 5, shout: true, act: 'fist', en: 'I am!', ar: 'أنا!' },
-    { who: 'coach', intensity: 5, shout: true, act: 'flash', en: 'Then go out there and make history! GO!', ar: g('إذن اخرج إلى هناك واصنع التاريخ! انطلق!', 'إذن اخرجي إلى هناك واصنعي التاريخ! انطلقي!') }
+    { who: 'coach', intensity: 2, shout: true, en: `${enName}! Look at me. Look at me!`, fr: `${enName} ! Regarde-moi. Regarde-moi !`, ar: `${arName}! ${g('انظر إليّ… انظر إليّ!', 'انظري إليّ… انظري إليّ!')}` },
+    { who: 'coach', intensity: 2, act: 'trophy', en: `I won this title in ${year}. I know exactly what you feel right now.`, fr: `J'ai gagné ce titre en ${year}. Je sais exactement ce que tu ressens.`, ar: `فزت بهذا اللقب سنة ${year}، وأعرف تمامًا ما ${g('تشعر', 'تشعرين')} به الآن.` },
+    { who: 'coach', intensity: 4, shout: true, act: 'point', en: 'You remind me of my youth! The same fire in your eyes!', fr: `Tu me rappelles ma jeunesse ! Le même feu dans les yeux !`, ar: g('أنت تذكّرني بشبابي! نفس النار في عينيك!', 'أنتِ تذكّرينني بشبابي! نفس النار في عينيكِ!') },
+    { who: 'coach', intensity: 3, en: 'Three years of training. Every early morning. Every crash. It was all for today.', fr: `Trois ans d'entraînement. Chaque matin à l'aube. Chaque accident. Tout ça pour aujourd'hui.`, ar: 'ثلاث سنوات من التدريب. كل صباح باكر، وكل حادث… كل ذلك كان من أجل هذا اليوم.' },
+    { who: 'coach', intensity: 4, shout: true, act: 'point', en: 'This is your chance. The company chose you to be the champion!', fr: g(`C'est ta chance. L'entreprise t'a choisi pour être le champion !`, `C'est ta chance. L'entreprise t'a choisie pour être la championne !`), ar: g('هذه فرصتك. الشركة اختارتك لتكون البطل!', 'هذه فرصتكِ. الشركة اختارتكِ لتكوني البطلة!') },
+    { who: 'driver', intensity: 2, act: 'glint', en: "I know, coach. I won't let you down.", fr: `Je sais, coach. Je ne te décevrai pas.`, ar: 'أعرف أيها المدرب. لن أخذلك.' },
+    { who: 'coach', intensity: 4, rival: true, act: 'red', en: `Listen to me. Rival number ${RIVAL_NUMBER}. He represents the rival company.`, fr: `Écoute-moi bien. Le rival numéro ${RIVAL_NUMBER}. Il représente l'entreprise concurrente.`, ar: `${g('اسمعني', 'اسمعيني')} جيدًا. المنافس رقم ${RIVAL_NUMBER}، إنه ممثل الشركة المنافسة.` },
+    { who: 'coach', intensity: 3, rival: true, act: 'red', en: "He's fast, he doesn't play fair, and he thinks this race is already his.", fr: `Il est rapide, il ne joue pas franc jeu, et il croit que cette course est déjà à lui.`, ar: 'إنه سريع، ولا يلعب بشرف، ويظن أن هذا السباق محسوم له.' },
+    { who: 'coach', intensity: 4, shout: true, rival: true, act: 'point', en: `Focus on number ${RIVAL_NUMBER}. Stay on his tail, and in the last corner… you take him!`, fr: `Concentre-toi sur le numéro ${RIVAL_NUMBER}. Reste dans sa roue, et au dernier virage… tu le passes !`, ar: g(`ركّز مع رقم ${RIVAL_NUMBER}. ابقَ خلفه مباشرة، وفي آخر منعطف… تتجاوزه!`, `ركّزي مع رقم ${RIVAL_NUMBER}. ابقَي خلفه مباشرة، وفي آخر منعطف… تتجاوزينه!`) },
+    { who: 'driver', intensity: 3, rival: true, act: 'mind', en: "I've already calculated his braking points. He won't see me coming.", fr: `J'ai déjà calculé ses points de freinage. Il ne me verra pas venir.`, ar: `لقد حسبت نقاط فرملته مسبقًا. لن يراني وأنا ${g('قادم', 'قادمة')}.` },
+    { who: 'coach', intensity: 4, en: `Car number ${number} is ready. The whole team believes in you. The crowd is waiting!`, fr: `La voiture numéro ${number} est prête. Toute l'équipe croit en toi. Le public t'attend !`, ar: `السيارة رقم ${number} جاهزة. ${g('الفريق كله يؤمن بك، والجمهور ينتظرك!', 'الفريق كله يؤمن بكِ، والجمهور ينتظركِ!')}` },
+    { who: 'coach', intensity: 5, shout: true, act: 'point', en: 'You must win this race! You hear me? You must win!', fr: `Tu dois gagner cette course ! Tu m'entends ? Tu dois gagner !`, ar: g('يجب أن تفوز بهذا السباق! هل تسمعني؟ يجب أن تفوز!', 'يجب أن تفوزي بهذا السباق! هل تسمعينني؟ يجب أن تفوزي!') },
+    { who: 'coach', intensity: 5, shout: true, en: "Who's going to win today?", fr: `Qui va gagner aujourd'hui ?`, ar: 'من سيفوز اليوم؟' },
+    { who: 'driver', intensity: 5, shout: true, act: 'fist', en: 'I am!', fr: `Moi !`, ar: 'أنا!' },
+    { who: 'coach', intensity: 5, shout: true, act: 'flash', en: 'Then go out there and make history! GO!', fr: `Alors vas-y et entre dans l'histoire ! VAS-Y !`, ar: g('إذن اخرج إلى هناك واصنع التاريخ! انطلق!', 'إذن اخرجي إلى هناك واصنعي التاريخ! انطلقي!') }
   ];
   return includeRival ? lines : lines.filter(line => !line.rival);
 }
@@ -416,41 +416,49 @@ export function voiceGender(voice) {
   return null;
 }
 
+const SPOKEN_LANGS = ['ar', 'fr', 'en'];
 const langOf = voice => (String(voice?.lang || '').toLowerCase().match(/^[a-z]+/) || [''])[0];
 
 // One voice per speaker, always of the right gender when the device has one:
 // 1) preferred language, 2) English, 3) any language (speaks the English line).
 // Only if no voice of that gender exists anywhere: an unknown/other voice with a pitch change.
-export function chooseSpeakers(voices = [], { gender = 'male', lang = 'ar' } = {}) {
+export function chooseSpeakers(voices = [], { gender = 'male', lang = 'ar', preferredVoice = '' } = {}) {
   const natural = voice => (/natural|neural|online/i.test(voice.name) ? 1 : 0);
   const sorted = [...voices].sort((a, b) => natural(b) - natural(a));
-  const langs = lang === 'en' ? ['en', null] : [lang, 'en', null];
+  // The voice the player picked in Settings speaks for the coach, in its own language.
+  const preferred = preferredVoice ? voices.find(voice => voice.name === preferredVoice) : null;
+  if (preferred && SPOKEN_LANGS.includes(langOf(preferred))) lang = langOf(preferred);
+  // Chosen language first, then any language the game has lines for, then anything.
+  const langs = [...new Set([lang, 'en', 'fr', 'ar'])].concat([null]);
   const pick = (wanted, avoid) => {
+    // Language first: a voice that speaks the chosen language beats a voice of the right gender in another one.
     for (const l of langs) {
-      const found = sorted.find(v => v !== avoid && voiceGender(v) === wanted && (l === null || langOf(v) === l));
-      if (found) return { voice: found, matched: true };
-      // Phones (Android) name voices like "ar-xa-x-ard-local": gender unknown. A voice in the right
-      // language beats a voice in another language; the pitch change keeps coach and driver apart.
-      const sameLang = l !== null && (sorted.find(v => v !== avoid && voiceGender(v) === null && langOf(v) === l)
-        || sorted.find(v => voiceGender(v) === null && langOf(v) === l));
-      if (sameLang) return { voice: sameLang, matched: false };
+      const inLang = v => l === null || langOf(v) === l;
+      const own = sorted.find(v => v !== avoid && voiceGender(v) === wanted && inLang(v));
+      if (own) return { voice: own, matched: true };
+      // Only one voice of this gender in this language: share it (the pitch still tells coach and driver apart).
+      // (Only in the chosen language: elsewhere two different voices are better than a shared one.)
+      const shared = l === langs[0] && sorted.find(v => voiceGender(v) === wanted && inLang(v));
+      if (shared) return { voice: shared, matched: true };
+      // Phones (Android) name voices like "ar-xa-x-ard-local": gender unknown, pitch change instead.
+      const unknown = sorted.find(v => v !== avoid && voiceGender(v) === null && inLang(v))
+        || sorted.find(v => voiceGender(v) === null && inLang(v));
+      if (unknown) return { voice: unknown, matched: false };
     }
-    // Only one voice of this gender: share it (the pitch still tells coach and driver apart).
+    // Never give a voice of the other gender while one of the right gender exists anywhere.
     for (const l of langs) {
-      const found = sorted.find(v => voiceGender(v) === wanted && (l === null || langOf(v) === l));
-      if (found) return { voice: found, matched: true };
-    }
-    for (const l of langs) {
-      const found = sorted.find(v => v !== avoid && voiceGender(v) === null && (l === null || langOf(v) === l));
-      if (found) return { voice: found, matched: false };
+      const shared = sorted.find(v => voiceGender(v) === wanted && (l === null || langOf(v) === l));
+      if (shared) return { voice: shared, matched: true };
     }
     const any = sorted.find(v => v !== avoid) || sorted[0] || null;
     return { voice: any, matched: any ? voiceGender(any) === wanted : false };
   };
-  const coachPick = pick('male', null);
+  const coachPick = preferred ? { voice: preferred, matched: voiceGender(preferred) !== 'female' } : pick('male', null);
   const driverPick = pick(gender === 'female' ? 'female' : 'male', coachPick.voice);
   const speaker = (choice, role) => {
-    const textLang = langOf(choice.voice) === 'ar' && lang === 'ar' ? 'ar' : 'en';
+    // Speak the line in the voice's own language (Arabic, French or English), never another language's text.
+    const voiceLang = langOf(choice.voice);
+    const textLang = SPOKEN_LANGS.includes(voiceLang) ? voiceLang : 'en';
     // Pitch: natural when the gender matches; otherwise push it toward the right gender.
     const pitchShift = choice.matched ? 0 : role === 'coach' ? -0.3 : gender === 'female' ? 0.4 : -0.1;
     return { voice: choice.voice, lang: choice.voice ? textLang : lang, pitchShift };
@@ -458,10 +466,10 @@ export function chooseSpeakers(voices = [], { gender = 'male', lang = 'ar' } = {
   return { coach: speaker(coachPick, 'coach'), driver: speaker(driverPick, 'driver') };
 }
 
-function pickVoices(gender = 'male', lang = 'en') {
+function pickVoices(gender = 'male', lang = 'en', preferredVoice = '') {
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
   if (!synth) return { coach: { voice: null, lang, pitchShift: 0 }, driver: { voice: null, lang, pitchShift: 0 } };
-  return chooseSpeakers(synth.getVoices(), { gender, lang });
+  return chooseSpeakers(synth.getVoices(), { gender, lang, preferredVoice });
 }
 
 async function waitForVoices() {
@@ -480,8 +488,9 @@ function speak(line, speaker = {}) {
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return Promise.resolve();
   return new Promise(resolve => {
     const arabic = lang === 'ar';
-    const utterance = new SpeechSynthesisUtterance(arabic ? line.ar.replace(/…/g, '، ') : line.en);
-    utterance.lang = voice?.lang || (arabic ? 'ar-SA' : 'en-US');
+    const text = arabic ? line.ar.replace(/…/g, '، ') : (line[lang] || line.en);
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = voice?.lang || ({ ar: 'ar-SA', fr: 'fr-FR' }[lang] || 'en-US');
     if (voice) utterance.voice = voice;
     const level = line.intensity || 1;
     utterance.rate = arabic
@@ -596,7 +605,7 @@ const ACT_CLASSES = ['point', 'fist', 'red', 'glint-on', 'mind-on', 'trophy', 's
 
 // Plays the scene; resolves when it ends or the player skips it.
 // speechLang: 'ar' = the coach and driver speak Arabic (falls back to English without an Arabic voice); 'en' = English.
-export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9ce', includeRival = true, gender = 'male', speechLang = 'ar' } = {}) {
+export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9ce', includeRival = true, gender = 'male', speechLang = 'ar', preferredVoice = '' } = {}) {
   if (typeof document === 'undefined') return;
   const female = gender === 'female';
   const lines = buildFocusDialogue({ name, number, includeRival, gender }).map(line => ({ ...line, female }));
@@ -662,7 +671,7 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
   root.classList.add('rolling');
   cam.style.transform = 'scale(1.0)';
   await voicesReady;
-  const voices = pickVoices(gender, speechLang);
+  const voices = pickVoices(gender, speechLang, preferredVoice);
   if (!skipped) await pause(3000); // establishing shot + zip-up
 
   for (let index = 0; index < lines.length && !skipped; index++) {
@@ -693,7 +702,8 @@ export async function playFocusRoom({ name = '', number = 7, suitColor = '#18b9c
     arBox.classList.add('fade');
     enLine.classList.add('fade');
     await wait(500);
-    enLine.textContent = `${line.who === 'coach' ? 'COACH' : (spokenName(name) === 'Champ' ? 'DRIVER' : spokenName(name).toUpperCase())}: ${line.en}`;
+    const heardLang = (line.who === 'coach' ? voices.coach : voices.driver).lang;
+    enLine.textContent = `${line.who === 'coach' ? 'COACH' : (spokenName(name) === 'Champ' ? 'DRIVER' : spokenName(name).toUpperCase())}: ${heardLang === 'fr' && line.fr ? line.fr : line.en}`;
     whoEl.textContent = line.who === 'coach' ? 'المدرب:' : (female ? 'السائقة:' : 'السائق:');
     textEl.textContent = line.ar;
     arBox.classList.toggle('shout', Boolean(line.shout));

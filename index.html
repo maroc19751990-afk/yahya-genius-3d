@@ -978,7 +978,8 @@
           <label class="setting-row"><span><strong>صوت المحرك</strong><small>RPM وتبديل السرعات</small></span><input type="range" min="0" max="100" value="65" data-volume="engine"><output class="setting-value" data-volume-value="engine">65%</output></label>
           <label class="setting-row"><span><strong>الموسيقى</strong><small>موسيقى السباق</small></span><input type="range" min="0" max="100" value="38" data-volume="music"><output class="setting-value" data-volume-value="music">38%</output></label>
           <label class="setting-row"><span><strong>المؤثرات</strong><small>الجمهور والفرامل والاصطدام</small></span><input type="range" min="0" max="100" value="65" data-volume="effects"><output class="setting-value" data-volume-value="effects">65%</output></label>
-          <label class="setting-row"><span><strong>المعلق الصوتي 🎙️</strong><small id="commentaryVoiceStatus">تعليق بالصوت على السباق</small></span><select id="commentaryMode"><option value="mix">عربي + English</option><option value="ar">العربية</option><option value="en">English</option><option value="off">إيقاف</option></select><button id="commentaryTest" class="secondary-button" type="button" style="margin-inline-start:8px">🔊 جرّب</button></label>
+          <label class="setting-row"><span><strong>المعلق الصوتي 🎙️</strong><small id="commentaryVoiceStatus">تعليق بالصوت على السباق</small></span><select id="commentaryMode"><option value="mix">عربي + English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option><option value="off">إيقاف</option></select><button id="commentaryTest" class="secondary-button" type="button" style="margin-inline-start:8px">🔊 جرّب</button></label>
+          <label class="setting-row"><span><strong>صوت المعلق والمدرب 🗣️</strong><small>اختر صوتاً عربياً أو فرنسياً أو إنجليزياً من الأصوات المثبتة في جهازك</small></span><select id="commentaryVoice"><option value="">تلقائي</option></select></label>
           <label class="setting-row"><span><strong>ارتفاع الكاميرا</strong><small>زاوية الرؤية الخلفية</small></span><input id="cameraAngle" type="range" min="3" max="14" value="7"><output id="cameraAngleValue" class="setting-value">7</output></label>
           <label class="setting-row"><span><strong>إضاءة الحلبة</strong><small>نهار أو غروب أو ليل</small></span><select id="trackTheme"><option value="day">نهار</option><option value="sunset">غروب</option><option value="night">ليل</option></select></label>
         </div>
@@ -1141,13 +1142,13 @@
       stepFlightPhysics
     } from './flight-physics.mjs?v=20261207d';
     import { createRaceTimeline } from './fixed-step.mjs?v=20261201l';
-    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221a';
+    import { playFocusRoom, RIVAL_NUMBER, RIVAL_TEAM } from './focus-room.mjs?v=20261221b';
     import { chooseBlockingLane, sideBump, rivalBoost, REVENGE_SECONDS, rivalTargetSpeed, shouldRivalNitro, approachSpeed, RIVAL_NITRO_SECONDS } from './rival-ai.mjs?v=20261201l';
     import { createLanRace, lanSlotLateral, predictRemoteDistance } from './lan-race.mjs?v=20261201l';
     import { advanceRaceProgress, didPlayerFinishRace, rankRaceParticipants } from './race-results.mjs?v=20261201l';
     import { createAds, shouldShowInterstitial } from './ads.mjs?v=20261207h';
     import { playVictoryCelebration } from './victory-celebration.mjs?v=20261207e';
-    import { createCommentator, createRaceWatcher, finishEventType, pickVoice, COMMENTARY_MODES } from './race-commentator.mjs?v=20261207b';
+    import { createCommentator, createRaceWatcher, finishEventType, pickVoice, COMMENTARY_MODES } from './race-commentator.mjs?v=20261221c';
 
     const cars = [
       { name: 'YG Inferno X90', className: 'V8 HYBRID · سوبركار', modelPath: 'assets/cars/ferrari-sf90.glb', color: 0xe10600, colorOptions: [{ name: 'أحمر سباق', color: 0xe10600 }, { name: 'أبيض لؤلؤي', color: 0xe7edf5 }, { name: 'أسود كربوني', color: 0x15191e }, { name: 'أزرق كهربائي', color: 0x1765d1 }, { name: 'أصفر', color: 0xffd12e }], power: 1030, accelerationTime: 2.3, maxSpeed: 320, acceleration: 9.6, braking: 38, handling: 8.2, stability: 8.7, unlockCost: 0, stats: [92, 82, 82], shape: 0 },
@@ -4367,12 +4368,18 @@
 
     // ---- Race commentator (Arabic + English voice) ----
     const COMMENTARY_STORAGE_KEY = 'yg3d-commentary-mode';
+    const COMMENTARY_PREVIEW = { ar: 'مرحباً، معكم المعلق يونس. لنبدأ السباق!', fr: "Bonjour, ici Younes. C'est parti pour la course !", en: "Hi, I'm Younes. Let's race!" };
     const commentator = createCommentator();
     const raceWatcher = createRaceWatcher();
     const commentaryElement = document.getElementById('commentary');
     const speechSupported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
     let commentaryHideTimer = null;
-    let commentaryVoices = { ar: null, en: null };
+    let commentaryVoices = { ar: null, fr: null, en: null };
+    const COMMENTARY_VOICE_KEY = 'yg3d-commentary-voice';
+    let chosenVoiceName = '';
+    try { chosenVoiceName = localStorage.getItem(COMMENTARY_VOICE_KEY) || ''; } catch (error) { /* keep automatic */ }
+    const VOICE_LANG_NAMES = { ar: 'العربية', fr: 'الفرنسية', en: 'الإنجليزية' };
+    const voiceLangOf = voice => (String(voice?.lang || '').toLowerCase().match(/^[a-z]+/) || [''])[0];
     let commentaryVoiceWarned = false;
     let commentaryArabicFailed = false;
     let commentaryMode = 'mix';
@@ -4384,8 +4391,9 @@
     function refreshCommentaryVoices() {
       if (!speechSupported) return;
       const voices = speechSynthesis.getVoices();
-      commentaryVoices = { ar: pickVoice(voices, 'ar'), en: pickVoice(voices, 'en') };
+      commentaryVoices = { ar: pickVoice(voices, 'ar'), fr: pickVoice(voices, 'fr'), en: pickVoice(voices, 'en') };
       updateCommentaryVoiceStatus(voices.length);
+      fillVoicePicker(voices);
     }
 
     // Shows in Settings which voices this computer has, so problems are easy to spot.
@@ -4396,7 +4404,8 @@
       if (total === 0) { element.textContent = 'جاري البحث عن الأصوات…'; return; }
       const ar = commentaryVoices.ar ? `عربي ✓ (${commentaryVoices.ar.name.replace(/^Microsoft\s+/i, '').split(/[ -]/)[0]})` : (/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'عربي · صوت الهاتف' : 'عربي ✗');
       const en = commentaryVoices.en ? `English ✓ (${commentaryVoices.en.name.replace(/^(Microsoft|Google)\s+/i, '').split(/[ -]/)[0]})` : 'English ✗';
-      element.textContent = `${ar} · ${en}`;
+      const fr = commentaryVoices.fr ? 'Français ✓' : 'Français ✗';
+      element.textContent = `${ar} · ${fr} · ${en}`;
     }
 
     if (speechSupported) {
@@ -4406,10 +4415,40 @@
       [500, 1500, 4000].forEach(delay => setTimeout(() => { if (!commentaryVoices.ar || !commentaryVoices.en) refreshCommentaryVoices(); }, delay));
     }
 
+    // Settings list of the voices installed on this device (Arabic, French, English first).
+    function fillVoicePicker(voices) {
+      const select = document.getElementById('commentaryVoice');
+      if (!select) return;
+      const order = { ar: 0, fr: 1, en: 2 };
+      const usable = voices
+        .filter(voice => voiceLangOf(voice) in order)
+        .sort((a, b) => order[voiceLangOf(a)] - order[voiceLangOf(b)] || a.name.localeCompare(b.name));
+      const key = usable.map(voice => voice.name).join('|');
+      if (select.dataset.key === key) return;
+      select.dataset.key = key;
+      select.replaceChildren(new Option('تلقائي', ''));
+      for (const voice of usable) {
+        const label = `${VOICE_LANG_NAMES[voiceLangOf(voice)]} · ${voice.name.replace(/^(Microsoft|Google)\s+/i, '').replace(/\s+-\s+.*$/, '')}`;
+        select.add(new Option(label, voice.name));
+      }
+      select.value = usable.some(voice => voice.name === chosenVoiceName) ? chosenVoiceName : '';
+    }
+
+    // Which voice speaks, and in which language: the player's choice, else the chosen language,
+    // else the first language this device really has a voice for (never another language's text).
+    function resolveCommentaryVoice(lang) {
+      const voices = speechSupported ? speechSynthesis.getVoices() : [];
+      const chosen = chosenVoiceName && voices.find(voice => voice.name === chosenVoiceName);
+      if (chosen && ['ar', 'fr', 'en'].includes(voiceLangOf(chosen))) return { voice: chosen, lang: voiceLangOf(chosen) };
+      if (commentaryVoices[lang]) return { voice: commentaryVoices[lang], lang };
+      for (const other of ['en', 'fr', 'ar']) if (commentaryVoices[other]) return { voice: commentaryVoices[other], lang: other, fallback: true };
+      return { voice: null, lang };
+    }
+
     function showCommentary(line) {
-      commentaryElement.querySelector('.commentator-tag').textContent = line.lang === 'en' ? '🎙️ YOUNES' : '🎙️ المعلق يونس';
+      commentaryElement.querySelector('.commentator-tag').textContent = line.lang === 'ar' ? '🎙️ المعلق يونس' : '🎙️ YOUNES';
       commentaryElement.querySelector('.commentary-text').textContent = line.text;
-      commentaryElement.dir = line.lang === 'en' ? 'ltr' : 'rtl';
+      commentaryElement.dir = line.lang === 'ar' ? 'rtl' : 'ltr';
       commentaryElement.classList.add('visible');
       clearTimeout(commentaryHideTimer);
       commentaryHideTimer = setTimeout(() => commentaryElement.classList.remove('visible'), 2600 + line.text.length * 45);
@@ -4422,25 +4461,28 @@
       if (!commentaryVoices.ar && !commentaryVoices.en) refreshCommentaryVoices();
       let lang = line.lang;
       let text = line.text;
-      let voice = commentaryVoices[lang];
-      // Phones often list no Arabic voice although their speech engine can read Arabic:
-      // try Arabic first there, and fall back to English only if the phone refuses.
       const isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent);
-      if (!voice && lang === 'ar' && isPhone && !commentaryArabicFailed) {
-        voice = null;
-      } else if (!voice && lang === 'ar' && line.englishText) {
-        // No Arabic voice installed: the subtitle stays Arabic, the voice speaks English.
-        if (!commentaryVoiceWarned) {
-          commentaryVoiceWarned = true;
-          showMessage('لا يوجد صوت عربي في الجهاز؛ المعلق سيتكلم بالإنجليزية');
+      const resolved = resolveCommentaryVoice(lang);
+      let voice = resolved.voice;
+      const texts = line.texts || { [line.lang]: line.text, en: line.englishText };
+      if (resolved.lang !== lang && texts[resolved.lang]) {
+        if (!resolved.fallback || !isPhone || commentaryArabicFailed) {
+          // No voice for the chosen language here: speak the same line in a language this device has.
+          if (resolved.fallback && !commentaryVoiceWarned) {
+            commentaryVoiceWarned = true;
+            showMessage(`لا يوجد صوت ${VOICE_LANG_NAMES[lang] || ''} في هذا الجهاز؛ المعلق سيتكلم ${VOICE_LANG_NAMES[resolved.lang]}. اختر الصوت من الإعدادات`);
+          }
+          lang = resolved.lang; text = texts[resolved.lang];
+        } else {
+          // Phones often list no voice although their speech engine reads the language: try it first.
+          voice = null;
         }
-        lang = 'en'; text = line.englishText; voice = commentaryVoices.en;
       }
       const interrupt = line.priority >= 2;
       if (!interrupt && (speechSynthesis.speaking || speechSynthesis.pending)) return; // never pile up old lines
       const speakNow = () => {
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = voice?.lang || (lang === 'en' ? 'en-US' : 'ar-SA');
+        utterance.lang = voice?.lang || ({ ar: 'ar-SA', fr: 'fr-FR' }[lang] || 'en-US');
         if (voice) utterance.voice = voice;
         utterance.rate = lang === 'en' ? 1.08 : 1.02;
         utterance.pitch = 1.05;
@@ -4448,7 +4490,7 @@
         utterance.volume = Math.max(0.2, Math.min(1, master * 1.25));
         utterance.onerror = event => {
           console.warn('Commentary voice error:', event.error);
-          if (lang === 'ar' && !voice && /language|synthesis/i.test(String(event.error))) commentaryArabicFailed = true;
+          if (lang !== 'en' && !voice && /language|synthesis/i.test(String(event.error))) commentaryArabicFailed = true;
         };
         currentUtterance = utterance;
         speechSynthesis.resume(); // Chrome can get stuck in "paused"
@@ -5639,7 +5681,8 @@
         suitColor: `#${(progress.colors[selectedIndex] ?? cars[selectedIndex].color).toString(16).padStart(6, '0')}`,
         includeRival: progress.raceMode !== 'timeTrial',
         gender,
-        speechLang: commentaryMode === 'en' ? 'en' : 'ar'
+        speechLang: commentaryMode === 'en' || commentaryMode === 'fr' ? commentaryMode : 'ar',
+        preferredVoice: chosenVoiceName
       });
       if (mode !== 'garage') return;
       await startRace();
@@ -6219,10 +6262,21 @@
       refreshCommentaryVoices();
       const mode = commentaryMode === 'off' ? 'mix' : commentaryMode;
       const preview = mode === 'en'
-        ? { lang: 'en', text: "Hi, I'm Younes. Let's race!", priority: 3 }
-        : { lang: 'ar', text: 'مرحباً، معكم المعلق يونس. لنبدأ السباق!', englishText: "Hi, I'm Younes. Let's race!", priority: 3 };
+        ? { lang: 'en', text: "Hi, I'm Younes. Let's race!", texts: COMMENTARY_PREVIEW, priority: 3 }
+        : mode === 'fr'
+          ? { lang: 'fr', text: COMMENTARY_PREVIEW.fr, texts: COMMENTARY_PREVIEW, priority: 3 }
+          : { lang: 'ar', text: COMMENTARY_PREVIEW.ar, englishText: "Hi, I'm Younes. Let's race!", texts: COMMENTARY_PREVIEW, priority: 3 };
       showCommentary(preview);
       if (!audioState.enabled) showMessage('الصوت مطفأ في اللعبة؛ شغّل زر الصوت 🔊');
+      speakCommentary(preview);
+    });
+    document.getElementById('commentaryVoice')?.addEventListener('change', event => {
+      chosenVoiceName = event.target.value;
+      try { localStorage.setItem(COMMENTARY_VOICE_KEY, chosenVoiceName); } catch (error) { /* not saved */ }
+      commentaryVoiceWarned = false;
+      const picked = resolveCommentaryVoice(commentaryMode === 'en' || commentaryMode === 'fr' ? commentaryMode : 'ar');
+      const preview = { lang: picked.lang, text: COMMENTARY_PREVIEW[picked.lang], texts: COMMENTARY_PREVIEW, priority: 3 };
+      showCommentary(preview);
       speakCommentary(preview);
     });
     commentaryModeSelect.addEventListener('change', () => {
@@ -6232,8 +6286,10 @@
       else {
         // Short preview so the player hears the voice right away.
         const preview = commentaryMode === 'en'
-          ? { lang: 'en', text: "Hi, I'm Younes. Let's race!", priority: 3 }
-          : { lang: 'ar', text: 'مرحباً، معكم المعلق يونس. لنبدأ السباق!', englishText: "Hi, I'm Younes. Let's race!", priority: 3 };
+          ? { lang: 'en', text: "Hi, I'm Younes. Let's race!", texts: COMMENTARY_PREVIEW, priority: 3 }
+          : commentaryMode === 'fr'
+            ? { lang: 'fr', text: COMMENTARY_PREVIEW.fr, texts: COMMENTARY_PREVIEW, priority: 3 }
+            : { lang: 'ar', text: COMMENTARY_PREVIEW.ar, englishText: "Hi, I'm Younes. Let's race!", texts: COMMENTARY_PREVIEW, priority: 3 };
         showCommentary(preview);
         speakCommentary(preview);
       }
